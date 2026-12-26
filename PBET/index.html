@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浮誇手繪貼紙風 - 相片記帳與彩色行事曆</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"LXGW WenKai TC"', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', '"LXGW WenKai TC"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --p-c1: #BFC8D7;
+            --p-c2: #E2D2D2;
+            --p-c3: #E3E2B4;
+            --p-c4: #A2B59F;
+
+            --theme-bg: #EEF1F5;
+            --theme-surface: #FAFBFD;
+            --theme-tint: #E2D2D2;
+            --theme-accent: #E3E2B4;
+            --theme-deep: #A2B59F;
+            --theme-ink: #2E2B29;
+            --theme-muted: #67625E;
+            --theme-border: #4A4643;
+            --theme-on-deep: #232824;
+            --theme-on-accent: #2B2B24;
+            --theme-dot: rgba(74, 70, 67, 0.14);
+        }
+        body {
+            font-family: 'LXGW WenKai TC', sans-serif;
+            background-color: var(--theme-bg);
+            color: var(--theme-ink);
+            background-image:
+                radial-gradient(var(--theme-dot) 1.3px, transparent 0),
+                radial-gradient(color-mix(in srgb, var(--theme-deep) 24%, transparent) 1.4px, transparent 0);
+            background-size: 22px 22px;
+            background-position: 0 0, 11px 11px;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .theme-header {
+            background-color: color-mix(in srgb, var(--theme-bg) 88%, var(--theme-surface));
+            border-color: var(--theme-border);
+        }
+        .editorial-sheet {
+            position: relative;
+            background-color: var(--theme-surface);
+            border: 1.8px solid var(--theme-border);
+            border-radius: 20px;
+            box-shadow: 3px 3px 0 color-mix(in srgb, var(--theme-deep) 55%, var(--theme-border));
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .editorial-rule {
+            border-color: color-mix(in srgb, var(--theme-border) 28%, transparent);
+        }
+        .paw-strip {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='16' viewBox='0 0 44 16'%3E%3Cellipse cx='11' cy='10.5' rx='3.4' ry='2.5' fill='%232E2B29' fill-opacity='0.26'/%3E%3Ccircle cx='7.8' cy='6.5' r='1.35' fill='%232E2B29' fill-opacity='0.26'/%3E%3Ccircle cx='11' cy='5.2' r='1.35' fill='%232E2B29' fill-opacity='0.26'/%3E%3Ccircle cx='14.2' cy='6.5' r='1.35' fill='%232E2B29' fill-opacity='0.26'/%3E%3Cpath d='M32 3 L33.4 6.6 L37 8 L33.4 9.4 L32 13 L30.6 9.4 L27 8 L30.6 6.6 Z' fill='%232E2B29' fill-opacity='0.22'/%3E%3C/svg%3E");
+            background-repeat: repeat-x;
+            height: 16px;
+        }
+        .ribbon-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 11px;
+            border: 1.6px solid var(--theme-border);
+            border-radius: 999px;
+            box-shadow: 2px 2px 0 color-mix(in srgb, var(--p-c1) 70%, var(--theme-border));
+            background-color: var(--theme-accent);
+            color: var(--theme-on-accent);
+            transition: background-color 0.25s ease;
+        }
+        .theme-btn {
+            background-color: var(--theme-deep);
+            color: var(--theme-on-deep);
+            border-color: var(--theme-border);
+            transition: filter 0.2s ease, transform 0.15s ease;
+        }
+        .theme-btn:hover { filter: brightness(0.93); }
+        .theme-chip-bg { background-color: color-mix(in srgb, var(--p-c1) 34%, var(--theme-surface)); }
+        .theme-chip-bg:hover { background-color: color-mix(in srgb, var(--p-c2) 55%, var(--theme-surface)); }
+        .theme-surface-bg { background-color: var(--theme-surface); }
+        .theme-tint-bg { background-color: var(--theme-tint); color: var(--theme-ink); }
+        .theme-accent-bg { background-color: var(--theme-accent); color: var(--theme-on-accent); }
+        .theme-primary-text { color: color-mix(in srgb, var(--theme-deep) 82%, var(--theme-ink)); }
+        .palette-ratio-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            width: 56px;
+            height: 14px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1.5px solid var(--theme-border);
+        }
+
+        /* 浮誇手繪不規則去背貼紙專用樣式（擺脫方框，呈現純去背貼紙外緣與手繪貼紙陰影） */
+        .mascot-sticker {
+            display: inline-block;
+            object-fit: contain;
+            filter: drop-shadow(2px 3px 0px rgba(46, 43, 41, 0.22)) drop-shadow(0px 1px 1px rgba(0,0,0,0.1));
+            flex-shrink: 0;
+            user-select: none;
+            border: none !important;
+            background: none !important;
+            box-shadow: none !important;
+        }
+
+        /* 去背拼貼畫樣式 */
+        .collage-board {
+            position: relative;
+            background-color: color-mix(in srgb, var(--p-c1) 22%, var(--theme-surface));
+            border: 2px solid var(--theme-border);
+            border-radius: 22px;
+            padding: 20px 14px 28px;
+            box-shadow: 4px 4px 0 color-mix(in srgb, var(--theme-deep) 45%, var(--theme-border));
+            overflow: hidden;
+        }
+        .collage-sticker {
+            position: relative;
+            background: #FFFFFF;
+            padding: 6px;
+            border-radius: 18px;
+            border: 2px solid var(--theme-border);
+            box-shadow: 3px 4px 0 rgba(46, 43, 41, 0.25);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .collage-sticker:hover {
+            transform: scale(1.04) rotate(0deg) !important;
+            z-index: 20;
+            box-shadow: 5px 6px 0 rgba(46, 43, 41, 0.32);
+        }
+        .tape-strip {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-3deg);
+            width: 44px;
+            height: 14px;
+            background: color-mix(in srgb, var(--theme-accent) 78%, #FFFFFF);
+            border: 1.4px solid var(--theme-border);
+            border-radius: 3px;
+            opacity: 0.94;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .cutout-mask {
+            border-radius: 12px;
+            filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px var(--theme-border));
+        }
+
+        @keyframes wobblePop {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.16) rotate(-4deg); }
+            55% { transform: scale(0.95) rotate(4deg); }
+            80% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .doodle-pop { transition: transform 0.18s ease; }
+        .doodle-pop:hover { transform: scale(1.08) rotate(2deg); }
+        .doodle-pop.is-popping { animation: wobblePop 0.6s ease; }
+
+        @keyframes burstFly {
+            0% { opacity: 1; transform: translate(0, 0) scale(0.6); }
+            100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.35); }
+        }
+        .burst-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 120;
+            font-size: 16px;
+            animation: burstFly 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .hour-row { height: 44px; }
+        /* 強制鎖定所有去背貼紙大小，只當邊角探頭 */
+.mascot-sticker {
+    width: auto !important;
+    height: auto !important;
+    max-width: 56px !important;
+    max-height: 56px !important;
+}
+header .mascot-sticker {
+    max-width: 44px !important;
+    max-height: 44px !important;
+}
+.collage-sticker .mascot-sticker {
+    max-width: 30px !important;
+    max-height: 30px !important;
+}
+    </style>
+</head>
+<body class="min-h-screen pb-28" id="bodyBg">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 backdrop-blur-md theme-header border-b-2" id="headerBg">
+        <div class="max-w-md mx-auto px-4 py-2.5 flex justify-between items-center gap-2">
+            <div class="flex items-center space-x-2 min-w-0">
+                <!-- 頂部 Logo：去背貼紙原貌探頭（無方框） -->
+                <button type="button" onclick="nudgeMascot(this, event)" class="doodle-pop flex items-center justify-center cursor-pointer shrink-0 pointer-events-auto bg-transparent border-none p-0 focus:outline-none" title="">
+                    <img src="./dog_sticker.png" id="headerLogoDog" alt="毛茸茸狗貼紙" class="mascot-sticker w-12 h-12 rotate-[-3deg]" onerror="handleImgError(this, 'dog')">
+                </button>
+                <div class="flex items-center space-x-1 min-w-0">
+                    <select id="viewSelect" onchange="switchView(this.value)" class="font-bold text-base bg-transparent border-none focus:outline-none cursor-pointer text-[var(--theme-ink)] truncate">
+                        <option value="overview">帳務總覽</option>
+                        <option value="calendar">行事曆與開銷</option>
+                        <option value="records">交易明細</option>
+                        <option value="photos">相片展示櫃</option>
+                        <option value="split">多人分帳</option>
+                        <option value="charts">圖表分析</option>
+                        <option value="settings">匯率設定</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex items-center space-x-1.5 theme-surface-bg px-2 py-1 rounded-xl border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] shrink-0">
+                <div class="palette-ratio-bar" id="paletteRatioBar" title="4 色等比預覽">
+                    <span id="swatch1" style="background:var(--p-c1)"></span>
+                    <span id="swatch2" style="background:var(--p-c2)"></span>
+                    <span id="swatch3" style="background:var(--p-c3)"></span>
+                    <span id="swatch4" style="background:var(--p-c4)"></span>
+                </div>
+                <select id="themeSelect" onchange="changeTheme(this.value)" class="text-xs bg-transparent focus:outline-none cursor-pointer text-[var(--theme-ink)] font-bold">
+                    <option value="monet_river">河畔印象</option>
+                    <option value="feather">暮羽鳶尾</option>
+                    <option value="driftwood">海風木紋</option>
+                    <option value="rose">乾燥玫瑰叢</option>
+                    <option value="dahlia">蜜桃薄荷</option>
+                    <option value="impasto">厚塗粉彩</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+
+        <!-- 月份 / 日行程 導覽列卡片 -->
+        <section id="monthSelectorCard" class="rounded-2xl p-4 editorial-sheet transition-all duration-300 relative">
+            <!-- 橘貓貼紙：生動探頭在卡片頂部邊緣趴著 -->
+            <button type="button" onclick="nudgeMascot(this, event)" class="doodle-pop absolute -top-5 right-4 z-10 p-0 bg-transparent border-none focus:outline-none cursor-pointer pointer-events-auto" title="橘貓貼紙">
+                <img src="./cat_sticker.png" alt="橘貓貼紙" class="mascot-sticker w-14 h-14 rotate-[4deg]" onerror="handleImgError(this, 'cat')">
+            </button>
+            <div class="flex justify-between items-center gap-2 relative z-10 pr-12">
+                <button onclick="handleNavArrow(-1)" class="w-9 h-9 rounded-xl theme-chip-bg border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] flex items-center justify-center transition shrink-0">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="text-center min-w-0">
+                        <span id="currentMonthLabel" class="font-bold text-base tracking-widest block ribbon-tag">2026年 12月</span>
+                        <span id="navSubHint" class="font-serif italic text-[11px] text-[var(--theme-muted)] tracking-wider mt-1 block">4-COLOR RATIO EDITION</span>
+                    </div>
+                </div>
+                <button onclick="handleNavArrow(1)" class="w-9 h-9 rounded-xl theme-chip-bg border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] flex items-center justify-center transition shrink-0">
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+            </div>
+            <div class="paw-strip mt-2.5 -mx-4 pointer-events-none"></div>
+        </section>
+
+        <!-- 頁面 1: 帳務總覽 -->
+        <div id="viewOverview" class="view-section space-y-4">
+            <div class="rounded-2xl p-5 editorial-sheet space-y-3 relative overflow-visible">
+                <!-- 毛茸茸狗貼紙：趴在卡片右上角 -->
+                <button type="button" onclick="nudgeMascot(this, event)" class="doodle-pop absolute -top-7 right-4 z-10 p-0 bg-transparent border-none focus:outline-none cursor-pointer pointer-events-auto" title="毛茸茸狗探頭">
+                    <img src="./dog_sticker.png" alt="毛茸茸狗貼紙" class="mascot-sticker w-15 h-15 rotate-[-4deg]" onerror="handleImgError(this, 'dog')">
+                </button>
+                <div class="flex justify-between items-center border-b-2 editorial-rule pb-2 pr-12">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-xs font-bold tracking-widest ribbon-tag">本月收支概況</h3>
+                        <span class="font-serif italic text-xs text-[var(--theme-muted)]">Monthly Ledger</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                    <div class="theme-chip-bg border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] p-2.5 rounded-xl">
+                        <div class="text-xs text-[var(--theme-muted)] mb-1">總收入</div>
+                        <div id="overviewIncome" class="font-bold text-base text-[#3F6652]">$0</div>
+                    </div>
+                    <div class="theme-chip-bg border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] p-2.5 rounded-xl">
+                        <div class="text-xs text-[var(--theme-muted)] mb-1">總支出</div>
+                        <div id="overviewExpense" class="font-bold text-base text-[#9A4E45]">$0</div>
+                    </div>
+                    <div class="theme-tint-bg border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] p-2.5 rounded-xl">
+                        <div class="text-xs text-[var(--theme-muted)] mb-1">結餘</div>
+                        <div id="overviewBalance" class="font-bold text-base">$0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex justify-between items-center px-1">
+                    <h2 class="text-xs font-bold tracking-widest ribbon-tag">近期紀錄</h2>
+                    <button onclick="switchView('records')" class="text-xs hover:underline font-bold">查看全部 <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+                <div id="recentList" class="space-y-2.5"></div>
+            </div>
+        </div>
+
+        <!-- 頁面 2: 行事曆與開銷 -->
+        <div id="viewCalendar" class="view-section hidden space-y-3">
+            <div class="rounded-2xl p-3.5 editorial-sheet space-y-3">
+                <div class="flex justify-between items-center border-b-2 editorial-rule pb-2.5">
+                    <div class="flex space-x-1 theme-chip-bg p-1 rounded-xl border-2 border-[var(--theme-border)] text-xs">
+                        <button onclick="setCalMode('year')" id="calModeYear" class="px-2.5 py-1 rounded-lg font-medium transition text-[var(--theme-muted)]">年</button>
+                        <button onclick="setCalMode('month')" id="calModeMonth" class="px-2.5 py-1 rounded-lg font-bold transition theme-btn">月</button>
+                        <button onclick="setCalMode('day')" id="calModeDay" class="px-2.5 py-1 rounded-lg font-medium transition text-[var(--theme-muted)]">日</button>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <button onclick="jumpToToday()" class="text-xs px-2.5 py-1 rounded-xl theme-chip-bg border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] font-bold transition">今天</button>
+                        <button onclick="openEventCatManager()" class="text-xs px-2.5 py-1 rounded-xl theme-accent-bg border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] font-bold transition">
+                            <i class="fa-solid fa-swatchbook mr-1"></i>色票
+                        </button>
+                    </div>
+                </div>
+                <div id="calendarContainer"></div>
+            </div>
+        </div>
+
+        <!-- 頁面 3: 交易明細 -->
+        <div id="viewRecords" class="view-section hidden space-y-3">
+            <div class="flex justify-between items-center px-1">
+                <h2 class="text-xs font-bold tracking-widest ribbon-tag">所有交易明細</h2>
+                <div class="text-xs text-[var(--theme-muted)] font-bold" id="recordCount">共 0 筆</div>
+            </div>
+            <div id="fullList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 頁面 4: 相片展示櫃 -->
+        <div id="viewPhotos" class="view-section hidden space-y-3">
+            <div class="rounded-2xl p-3.5 editorial-sheet space-y-2.5 relative overflow-visible">
+                <!-- 小海龜貼紙：趴在卡片右上角 -->
+                <button type="button" onclick="nudgeMascot(this, event)" class="doodle-pop absolute -top-5 right-4 z-10 p-0 bg-transparent border-none focus:outline-none cursor-pointer pointer-events-auto" title="小海龜貼紙">
+                    <img src="./turtle_sticker.png" alt="小海龜貼紙" class="mascot-sticker w-13 h-13 rotate-[-3deg]" onerror="handleImgError(this, 'turtle')">
+                </button>
+                <div class="flex flex-wrap justify-between items-center gap-2 pr-12">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-xs font-bold tracking-widest ribbon-tag">相片拼貼櫃</h2>
+                        <span id="photoScopeLabel" class="text-[11px] font-bold text-[var(--theme-muted)]">2026年 12月</span>
+                    </div>
+                    <div class="flex space-x-1 theme-chip-bg p-1 rounded-xl border-2 border-[var(--theme-border)] text-xs">
+                        <button onclick="setPhotoScope('month')" id="photoScopeMonth" class="px-2.5 py-1 rounded-lg font-bold transition theme-btn">本月</button>
+                        <button onclick="setPhotoScope('all')" id="photoScopeAll" class="px-2.5 py-1 rounded-lg font-medium transition text-[var(--theme-muted)]">全部</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center gap-2 pt-1.5 border-t editorial-rule">
+                    <div class="flex space-x-1 theme-surface-bg p-1 rounded-xl border-2 border-[var(--theme-border)] text-xs">
+                        <button onclick="filterPhotoCategory('all')" id="photoBtnAll" class="px-2.5 py-1 rounded-lg font-bold transition theme-btn">全部</button>
+                        <button onclick="filterPhotoCategory('expense')" id="photoBtnExpense" class="px-2.5 py-1 rounded-lg font-medium transition text-[var(--theme-muted)]">支出</button>
+                        <button onclick="filterPhotoCategory('income')" id="photoBtnIncome" class="px-2.5 py-1 rounded-lg font-medium transition text-[var(--theme-muted)]">收入</button>
+                    </div>
+                    <button type="button" onclick="togglePhotoLayoutMode()" id="photoLayoutBtn" class="text-xs px-2.5 py-1.5 rounded-xl theme-accent-bg border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] font-bold">
+                        <i class="fa-solid fa-scissors mr-1"></i>拼貼模式
+                    </button>
+                </div>
+            </div>
+
+            <div id="photoBoardWrap" class="collage-board relative overflow-visible">
+                <!-- 貼紙裝飾：粉棕狐狸 & 小松鼠在拼貼櫃外側生動探頭 -->
+                <img src="./fox_sticker.png" alt="粉棕狐狸貼紙" class="mascot-sticker absolute -top-4 -left-1 w-13 h-13 rotate-[-12deg] z-10 pointer-events-none" onerror="handleImgError(this, 'fox')">
+                <img src="./squirrel_sticker.png" alt="小松鼠貼紙" class="mascot-sticker absolute -bottom-3 -right-2 w-14 h-14 rotate-[8deg] z-10 pointer-events-none" onerror="handleImgError(this, 'squirrel')">
+
+                <div class="flex justify-between items-center mb-3 px-1 pointer-events-none select-none">
+                    <span class="w-10"></span>
+                    <span class="text-[10px] font-bold tracking-widest text-[var(--theme-muted)]">SCRAPBOOK COLLAGE</span>
+                    <span class="w-10"></span>
+                </div>
+                <div id="photoGrid" class="relative z-10 flex flex-wrap justify-center items-start gap-4"></div>
+            </div>
+
+            <div id="noPhotosMsg" class="hidden text-center py-8 rounded-2xl editorial-sheet text-xs flex flex-col items-center space-y-2.5 px-4 relative overflow-visible">
+                <button type="button" onclick="nudgeMascot(this, event)" class="doodle-pop p-0 bg-transparent border-none focus:outline-none cursor-pointer" title="小松鼠">
+                    <img src="./squirrel_sticker.png" alt="小松鼠貼紙" class="mascot-sticker w-16 h-16 rotate-[-5deg]" onerror="handleImgError(this, 'squirrel')">
+                </button>
+                <span class="font-bold" id="noPhotosText">小松鼠表示：這個區間還沒有照片或收據，點下方 + 拍一張去背拼貼吧！</span>
+            </div>
+        </div>
+
+        <!-- 頁面 5: 多人分帳 -->
+        <div id="viewSplit" class="view-section hidden space-y-4">
+            <div class="rounded-2xl p-5 editorial-sheet space-y-4 relative overflow-visible">
+                <!-- 小海龜貼紙在分帳卡片右上角探頭 -->
+                <button type="button" onclick="nudgeMascot(this, event)" class="doodle-pop absolute -top-5 right-4 z-10 p-0 bg-transparent border-none focus:outline-none cursor-pointer pointer-events-auto" title="小海龜貼紙">
+                    <img src="./turtle_sticker.png" alt="小海龜貼紙" class="mascot-sticker w-14 h-14 rotate-[6deg]" onerror="handleImgError(this, 'turtle')">
+                </button>
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b-2 editorial-rule pb-3 pr-12">
+                    <h3 class="font-bold text-base flex items-center gap-1.5">
+                        <span>多人分帳小幫手</span>
+                    </h3>
+                    <div class="flex space-x-1.5">
+                        <button onclick="openRepayModal()" class="text-xs px-3 py-1.5 rounded-xl theme-accent-bg border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] font-bold transition">
+                            <i class="fa-solid fa-hand-holding-dollar mr-1"></i> 登記還款
+                        </button>
+                        <button onclick="openSplitModal()" class="text-xs px-3 py-1.5 rounded-xl border-2 shadow-[2px_2px_0_var(--theme-border)] font-bold theme-btn">
+                            <i class="fa-solid fa-plus mr-1"></i> 新增分帳
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="text-xs font-bold tracking-wider ribbon-tag">往來欠款與未歸還餘額</h4>
+                    <div id="debtBalanceList" class="space-y-2"></div>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t-2 editorial-rule">
+                    <h4 class="text-xs font-bold tracking-wider ribbon-tag">已歸還款項紀錄</h4>
+                    <div id="repaymentHistoryList" class="space-y-2"></div>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t-2 editorial-rule">
+                    <h4 class="text-xs font-bold tracking-wider ribbon-tag">成員代墊與分攤明細</h4>
+                    <div id="splitSummaryList" class="space-y-2"></div>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t-2 editorial-rule">
+                    <h4 class="text-xs font-bold tracking-wider ribbon-tag">分帳消費紀錄</h4>
+                    <div id="splitItemList" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 頁面 6: 圖表分析 -->
+        <div id="viewCharts" class="view-section hidden space-y-4">
+            <div class="rounded-2xl p-5 editorial-sheet space-y-3 relative overflow-visible">
+                <!-- 橘貓貼紙在圖表卡片右上角探頭 -->
+                <button type="button" onclick="nudgeMascot(this, event)" class="doodle-pop absolute -top-5 right-4 z-10 p-0 bg-transparent border-none focus:outline-none cursor-pointer pointer-events-auto" title="橘貓貼紙">
+                    <img src="./cat_sticker.png" alt="橘貓貼紙" class="mascot-sticker w-13 h-13 rotate-[-4deg]" onerror="handleImgError(this, 'cat')">
+                </button>
+                <div class="flex justify-between items-center pr-12">
+                    <h3 class="text-xs font-bold tracking-widest ribbon-tag">本月支出分類統計</h3>
+                </div>
+                <div class="relative h-64 flex items-center justify-center">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 頁面 7: 匯率設定 -->
+        <div id="viewSettings" class="view-section hidden space-y-4">
+            <div class="rounded-2xl p-5 editorial-sheet space-y-4 relative overflow-visible">
+                <!-- 小松鼠貼紙在設定卡片右上角探頭 -->
+                <button type="button" onclick="nudgeMascot(this, event)" class="doodle-pop absolute -top-5 right-4 z-10 p-0 bg-transparent border-none focus:outline-none cursor-pointer pointer-events-auto" title="小松鼠貼紙">
+                    <img src="./squirrel_sticker.png" alt="小松鼠貼紙" class="mascot-sticker w-14 h-14 rotate-[6deg]" onerror="handleImgError(this, 'squirrel')">
+                </button>
+                <div class="flex justify-between items-center border-b-2 editorial-rule pb-3 pr-12">
+                    <h3 class="font-bold text-base flex items-center gap-1.5">
+                        <span>自訂外幣匯率設定</span>
+                    </h3>
+                    <button onclick="resetExchangeRates()" class="text-xs font-bold underline">恢復預設</button>
+                </div>
+                <p class="text-xs text-[var(--theme-muted)]">設定 1 單位外幣相當於多少台幣 (TWD)。</p>
+                <div id="rateInputsContainer" class="space-y-3"></div>
+                <button onclick="saveCustomRates()" class="w-full py-3 border-2 shadow-[3px_3px_0_var(--theme-border)] font-bold rounded-xl text-sm theme-btn">儲存自訂匯率</button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 底部固定新增按鈕 -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto p-4 z-20 flex justify-center items-center pointer-events-none">
+        <button onclick="handleMainFabClick()" id="mainActionBtn" class="pointer-events-auto w-16 h-16 rounded-2xl border-2 shadow-[4px_4px_0_var(--theme-border)] flex items-center justify-center text-2xl hover:scale-105 active:scale-95 theme-btn">
+            <i class="fa-solid fa-plus"></i>
+        </button>
+    </nav>
+
+    <!-- 新增/編輯 行事曆行程 Modal -->
+    <div id="eventModal" onclick="checkCloseModal(event, 'eventModal')" class="fixed inset-0 bg-black/35 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="theme-surface-bg w-full max-w-md rounded-2xl p-5 sm:p-6 border-2 border-[var(--theme-border)] shadow-[6px_6px_0_var(--theme-border)] max-h-[86dvh] overflow-y-auto relative">
+            <!-- 狐狸貼紙在 Modal 右上角探頭 -->
+            <img src="./fox_sticker.png" alt="粉棕狐狸貼紙" class="mascot-sticker absolute top-2 right-12 w-12 h-12 rotate-[-5deg]" onerror="handleImgError(this, 'fox')">
+            <div class="flex justify-between items-center mb-4 gap-2">
+                <div class="flex items-center gap-2">
+                    <h3 id="eventModalTitle" class="font-bold text-lg ribbon-tag">新增行程</h3>
+                </div>
+                <button onclick="closeEventModal()" class="w-8 h-8 rounded-xl theme-chip-bg border-2 border-[var(--theme-border)] flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleEventSubmit(event)" class="space-y-4">
+                <input type="hidden" id="eventId">
+                <div>
+                    <label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">行程標題</label>
+                    <input type="text" id="eventTitle" required placeholder="例如：寫稿、看展、會議..." class="w-full px-4 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">地點</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-location-dot absolute left-3.5 top-3.5 text-[var(--theme-muted)] text-xs"></i>
+                        <input type="text" id="eventLocation" placeholder="輸入地點或地址 (選填)" class="w-full pl-9 pr-4 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm">
+                    </div>
+                </div>
+                <div class="theme-chip-bg p-3.5 rounded-xl border-2 border-[var(--theme-border)] space-y-3">
+                    <div class="flex justify-between items-center border-b editorial-rule pb-2.5">
+                        <span class="text-xs font-bold"><i class="fa-regular fa-calendar-check mr-1.5"></i>整日行程</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="eventAllDay" onchange="toggleAllDayFields()" class="sr-only peer">
+                            <div class="w-10 h-5 bg-[var(--p-c2)] border border-[var(--theme-border)] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:border-[var(--theme-border)] after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--theme-deep)]"></div>
+                        </label>
+                    </div>
+                    <div id="eventSingleDateRow" class="flex justify-between items-center">
+                        <label class="text-xs font-bold"><i class="fa-regular fa-calendar mr-1.5"></i>日期</label>
+                        <input type="date" id="eventDate" onchange="syncDatesFromSingle(this.value)" class="theme-surface-bg px-3 py-1.5 rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-xs font-bold">
+                    </div>
+                    <div id="eventAllDayDateRangeRow" class="hidden grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] text-[var(--theme-muted)] mb-1">開始日期</label>
+                            <input type="date" id="eventStartDate" onchange="syncEndDateIfNeeded()" class="w-full theme-surface-bg px-3 py-2 rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-[var(--theme-muted)] mb-1">結束日期</label>
+                           <input type="date" id="eventEndDate" class="w-full theme-surface-bg px-3 py-2 rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-xs font-bold">
+                        </div>
+                    </div>
+                    <div id="eventTimeRangeRow" class="grid grid-cols-2 gap-2 border-t editorial-rule pt-2.5">
+                        <div>
+                            <label class="block text-[11px] text-[var(--theme-muted)] mb-1">開始時間</label>
+                            <input type="time" id="eventStartTime" value="09:00" class="w-full px-3 py-2 theme-surface-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-[var(--theme-muted)] mb-1">結束時間</label>
+                            <input type="time" id="eventEndTime" value="10:30" class="w-full px-3 py-2 theme-surface-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-xs font-bold">
+                        </div>
+                    </div>
+                </div>
+                <div class="theme-chip-bg p-3.5 rounded-xl border-2 border-[var(--theme-border)] space-y-3">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-bold"><i class="fa-solid fa-repeat mr-1.5"></i>重複頻率</label>
+                        <select id="eventRepeatFreq" onchange="toggleRepeatFields()" class="theme-surface-bg px-3 py-1.5 rounded-xl border-2 border-[var(--theme-border)] text-xs font-bold focus:outline-none">
+                            <option value="none">不重複</option>
+                            <option value="daily">每日重複</option>
+                            <option value="weekly">每週重複</option>
+                            <option value="monthly">每月重複</option>
+                            <option value="custom">自訂重複區間</option>
+                        </select>
+                    </div>
+                    <div id="repeatCustomRow" class="hidden grid grid-cols-2 gap-2 pt-2 border-t editorial-rule">
+                        <div>
+                            <label class="block text-[11px] text-[var(--theme-muted)] mb-1">每隔幾單位</label>
+                            <input type="number" min="1" max="365" id="eventRepeatInterval" value="2" class="w-full px-3 py-1.5 theme-surface-bg rounded-xl border-2 border-[var(--theme-border)] text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-[var(--theme-muted)] mb-1">單位</label>
+                            <select id="eventRepeatUnit" onchange="toggleWeeklyDaysIfNeeded()" class="w-full px-3 py-1.5 theme-surface-bg rounded-xl border-2 border-[var(--theme-border)] text-xs font-bold">
+                                <option value="days">天</option>
+                                <option value="weeks">週</option>
+                                <option value="months">月</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="repeatWeeklyDaysRow" class="hidden pt-2 border-t editorial-rule space-y-1.5">
+                        <label class="block text-[11px] text-[var(--theme-muted)]">重複星期</label>
+                        <div class="grid grid-cols-7 gap-1 text-center" id="repeatWeekdaysContainer">
+                            <button type="button" data-day="1" onclick="toggleWeekdayBtn(this)" class="weekday-btn py-1.5 rounded-lg text-[11px] font-bold border-2 border-[var(--theme-border)] theme-surface-bg">一</button>
+                            <button type="button" data-day="2" onclick="toggleWeekdayBtn(this)" class="weekday-btn py-1.5 rounded-lg text-[11px] font-bold border-2 border-[var(--theme-border)] theme-surface-bg">二</button>
+                            <button type="button" data-day="3" onclick="toggleWeekdayBtn(this)" class="weekday-btn py-1.5 rounded-lg text-[11px] font-bold border-2 border-[var(--theme-border)] theme-surface-bg">三</button>
+                            <button type="button" data-day="4" onclick="toggleWeekdayBtn(this)" class="weekday-btn py-1.5 rounded-lg text-[11px] font-bold border-2 border-[var(--theme-border)] theme-surface-bg">四</button>
+                            <button type="button" data-day="5" onclick="toggleWeekdayBtn(this)" class="weekday-btn py-1.5 rounded-lg text-[11px] font-bold border-2 border-[var(--theme-border)] theme-surface-bg">五</button>
+                            <button type="button" data-day="6" onclick="toggleWeekdayBtn(this)" class="weekday-btn py-1.5 rounded-lg text-[11px] font-bold border-2 border-[var(--theme-border)] theme-surface-bg">六</button>
+                            <button type="button" data-day="0" onclick="toggleWeekdayBtn(this)" class="weekday-btn py-1.5 rounded-lg text-[11px] font-bold border-2 border-[var(--theme-border)] theme-surface-bg">日</button>
+                        </div>
+                    </div>
+                    <div id="repeatEndRow" class="hidden pt-2 border-t editorial-rule space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label class="text-[11px] text-[var(--theme-muted)]">結束條件</label>
+                            <select id="eventRepeatEndType" onchange="toggleRepeatEndInput()" class="theme-surface-bg px-2.5 py-1 rounded-lg border-2 border-[var(--theme-border)] text-xs font-bold">
+                                <option value="never">永不結束</option>
+                                <option value="until">指定結束日期</option>
+                                <option value="count">重複次數</option>
+                            </select>
+                        </div>
+                        <div id="repeatUntilWrap" class="hidden"><input type="date" id="eventRepeatUntil" class="w-full px-3 py-1.5 theme-surface-bg rounded-xl border-2 border-[var(--theme-border)] text-xs font-bold"></div>
+                        <div id="repeatCountWrap" class="hidden flex items-center space-x-2"><input type="number" min="1" max="365" id="eventRepeatCount" value="10" class="w-24 px-3 py-1.5 theme-surface-bg rounded-xl border-2 border-[var(--theme-border)] text-xs font-bold"><span class="text-xs text-[var(--theme-muted)]">次</span></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="block text-xs font-bold text-[var(--theme-muted)]">選擇分類 (底色將顯示於行事曆)</label>
+                        <button type="button" onclick="openEventCatManager()" class="text-xs theme-primary-text hover:underline font-bold"><i class="fa-solid fa-pen-to-square mr-0.5"></i>編輯分類與顏色</button>
+                    </div>
+                    <div id="eventCategoryChips" class="flex flex-wrap gap-2"></div>
+                    <input type="hidden" id="selectedEventCatId">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">備註 (選填)</label>
+                    <input type="text" id="eventNote" placeholder="補充細節說明..." class="w-full px-4 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm">
+                </div>
+                <div class="flex space-x-2 pt-1">
+                    <button type="button" id="deleteEventInModalBtn" onclick="deleteEditingEvent()" class="hidden px-4 py-3.5 rounded-xl bg-[#F4E6E2] border-2 border-[var(--theme-border)] text-[#9A4E45] font-bold text-sm transition"><i class="fa-solid fa-trash"></i></button>
+                    <button type="submit" class="flex-1 py-3.5 rounded-xl border-2 shadow-[3px_3px_0_var(--theme-border)] font-bold theme-btn">儲存行程</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 行事曆分類與顏色編輯器 Modal -->
+    <div id="eventCatModal" onclick="checkCloseModal(event, 'eventCatModal')" class="fixed inset-0 bg-black/35 backdrop-blur-xs z-[60] flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="theme-surface-bg w-full max-w-sm rounded-2xl p-6 border-2 border-[var(--theme-border)] shadow-[6px_6px_0_var(--theme-border)] space-y-4 max-h-[86dvh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b-2 editorial-rule pb-3">
+                <h4 class="font-bold text-base"><i class="fa-solid fa-palette mr-1.5 theme-primary-text"></i>行程分類與底色設定</h4>
+                <button onclick="closeEventCatManager()" class="w-8 h-8 rounded-xl theme-chip-bg border-2 border-[var(--theme-border)] flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-[11px] text-[var(--theme-muted)]">點擊色塊可自由修改該分類在行事曆上的底色，或新增專屬分類。</p>
+            <div id="eventCatEditList" class="space-y-2"></div>
+            <form onsubmit="handleAddEventCategory(event)" class="pt-3 border-t-2 editorial-rule space-y-2">
+                <label class="block text-xs font-bold">新增行程分類</label>
+                <div class="flex items-center space-x-2">
+                    <input type="color" id="newEventCatColor" value="#E3E2B4" class="w-10 h-10 rounded-xl border-2 border-[var(--theme-border)] cursor-pointer bg-transparent p-0.5">
+                    <input type="text" id="newEventCatName" required placeholder="分類名稱 (如：散步、閱讀)" class="flex-1 px-3 py-2 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] text-xs focus:outline-none">
+                    <button type="submit" class="px-3.5 py-2 theme-btn rounded-xl text-xs font-bold border">新增</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 正常記帳 Modal -->
+    <div id="txModal" onclick="checkCloseModal(event, 'txModal')" class="fixed inset-0 bg-black/35 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="theme-surface-bg w-full max-w-md rounded-2xl p-5 sm:p-6 border-2 border-[var(--theme-border)] shadow-[6px_6px_0_var(--theme-border)] max-h-[86dvh] overflow-y-auto relative">
+            <img src="./dog_sticker.png" alt="毛茸茸狗貼紙" class="mascot-sticker absolute top-2 right-12 w-12 h-12 rotate-[-4deg] pointer-events-none" onerror="handleImgError(this, 'dog')">
+            <div class="flex justify-between items-center mb-4 gap-2 sticky top-0 theme-surface-bg pb-2 z-10">
+                <h3 id="modalTitle" class="font-bold text-lg ribbon-tag truncate">新增記帳</h3>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-xl theme-chip-bg border-2 border-[var(--theme-border)] flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="txForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                <input type="hidden" id="txId">
+                <div class="grid grid-cols-2 gap-2 p-1 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)]">
+                    <button type="button" id="typeExpenseBtn" onclick="switchType('expense')" class="py-2 rounded-lg text-sm font-bold transition theme-surface-bg text-[#9A4E45] border-2 border-[var(--theme-border)]">支出</button>
+                    <button type="button" id="typeIncomeBtn" onclick="switchType('income')" class="py-2 rounded-lg text-sm font-bold transition text-[var(--theme-muted)]">收入</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">幣別</label>
+                        <select id="txCurrency" onchange="calculateConvertedAmount()" class="w-full px-3 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm font-bold">
+                            <option value="TWD">TWD 台幣</option>
+                            <option value="JPY">JPY 日幣</option>
+                            <option value="USD">USD 美元</option>
+                            <option value="EUR">EUR 歐元</option>
+                            <option value="KRW">KRW 韓元</option>
+                            <option value="CNY">CNY 人民幣</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">金額</label>
+                        <input type="number" step="any" id="txAmount" oninput="calculateConvertedAmount()" required placeholder="0" class="w-full px-4 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-lg font-bold">
+                    </div>
+                </div>
+                <div id="conversionInfo" class="hidden text-xs theme-accent-bg border-2 border-[var(--theme-border)] p-2.5 rounded-xl flex justify-between items-center">
+                    <span id="exchangeRateText">匯率換算中...</span>
+                    <span id="convertedTwdText" class="font-bold text-sm"></span>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">項目名稱</label>
+                    <input type="text" id="txTitle" required placeholder="例如：手沖咖啡、午餐..." class="w-full px-4 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm">
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-xs font-bold text-[var(--theme-muted)]">分類</label>
+                        <button type="button" onclick="openAddCatModal()" class="text-xs theme-primary-text hover:underline font-bold"><i class="fa-solid fa-plus"></i> 新增分類</button>
+                    </div>
+                    <div id="categoryContainer" class="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto p-1"></div>
+                    <input type="hidden" id="txCategory" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">日期</label>
+                    <input type="date" id="txDate" required class="w-full px-4 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm">
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-xs font-bold text-[var(--theme-muted)]">相片 / 收據</label>
+                        <div class="flex space-x-1 theme-chip-bg p-0.5 rounded-lg border border-[var(--theme-border)] text-[11px]">
+                            <button type="button" id="cutoutModeBtn" onclick="setCutoutMode('cutout')" class="px-2 py-0.5 rounded-md font-bold theme-btn">簡易去背</button>
+                            <button type="button" id="originalModeBtn" onclick="setCutoutMode('original')" class="px-2 py-0.5 rounded-md font-medium text-[var(--theme-muted)]">保留原圖</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <label class="flex-1 cursor-pointer theme-chip-bg border-2 border-dashed border-[var(--theme-border)] rounded-xl p-3 text-center transition flex items-center justify-center space-x-2 text-sm font-bold">
+                            <i class="fa-solid fa-camera"></i>
+                            <span id="photoFileName">選擇照片</span>
+                            <input type="file" id="txPhoto" accept="image/*" onchange="previewPhoto(this)" class="hidden">
+                        </label>
+                        <button type="button" id="removePhotoBtn" onclick="clearPhoto()" class="hidden text-[#9A4E45] p-3 hover:bg-[#F4E6E2] rounded-xl border-2 border-[var(--theme-border)]"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                    <div id="photoPreviewContainer" class="mt-2 flex items-center gap-3 hidden">
+                        <img id="photoPreviewImg" class="w-20 h-20 object-cover rounded-xl border-2 border-[var(--theme-border)]" alt="原圖預覽">
+                        <img id="photoCutoutImg" class="w-20 h-20 object-contain cutout-mask" alt="去背預覽">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">備註 (選填)</label>
+                    <input type="text" id="txNote" placeholder="補充說明..." class="w-full px-4 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm">
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl border-2 shadow-[3px_3px_0_var(--theme-border)] font-bold theme-btn">儲存紀錄</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 分帳 Modal -->
+    <div id="splitModal" onclick="checkCloseModal(event, 'splitModal')" class="fixed inset-0 bg-black/35 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="theme-surface-bg w-full max-w-md rounded-2xl p-6 border-2 border-[var(--theme-border)] shadow-[6px_6px_0_var(--theme-border)] max-h-[86dvh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg ribbon-tag">新增分帳項目</h3>
+                <button onclick="closeSplitModal()" class="w-8 h-8 rounded-xl theme-chip-bg border-2 border-[var(--theme-border)] flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleSplitSubmit(event)" class="space-y-4">
+                <div><label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">消費項目名稱</label><input type="text" id="splitTitle" required placeholder="例如：晚餐..." class="w-full px-4 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm"></div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div><label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">幣別</label><select id="splitCurrency" onchange="calculateSplitConverted()" class="w-full px-3 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm font-bold"><option value="TWD">TWD 台幣</option><option value="JPY">JPY 日幣</option><option value="USD">USD 美元</option><option value="EUR">EUR 歐元</option><option value="KRW">KRW 韓元</option><option value="CNY">CNY 人民幣</option></select></div>
+                    <div class="col-span-2"><label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">總金額</label><input type="number" step="any" id="splitAmount" oninput="calculateSplitConverted()" required placeholder="0" class="w-full px-4 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-lg font-bold"></div>
+                </div>
+                <div id="splitConversionInfo" class="hidden text-xs theme-accent-bg border-2 border-[var(--theme-border)] p-2.5 rounded-xl flex justify-between items-center"><span id="splitRateText">匯率換算中...</span><span id="splitConvertedTwdText" class="font-bold text-sm"></span></div>
+                <div><label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">誰先代墊？</label><input type="text" id="splitPayer" required placeholder="例如：小美" class="w-full px-4 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm"></div>
+                <div><label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">參與成員 (逗號隔開)</label><input type="text" id="splitMembers" required value="小美, 小集" class="w-full px-4 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm"></div>
+                <button type="submit" class="w-full py-3.5 rounded-xl border-2 shadow-[3px_3px_0_var(--theme-border)] font-bold theme-btn">儲存分帳</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 登記還款 Modal -->
+    <div id="repayModal" onclick="checkCloseModal(event, 'repayModal')" class="fixed inset-0 bg-black/35 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="theme-surface-bg w-full max-w-md rounded-2xl p-6 border-2 border-[var(--theme-border)] shadow-[6px_6px_0_var(--theme-border)] max-h-[86dvh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg ribbon-tag">登記歸還款項</h3>
+                <button onclick="closeRepayModal()" class="w-8 h-8 rounded-xl theme-chip-bg border-2 border-[var(--theme-border)] flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleRepaySubmit(event)" class="space-y-4">
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">還款人 (誰還錢)</label><input type="text" id="repayFrom" required placeholder="例如：小集" class="w-full px-3.5 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm"></div>
+                    <div><label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">收款人 (還給誰)</label><input type="text" id="repayTo" required placeholder="例如：小美" class="w-full px-3.5 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">本次歸還金額 (TWD)</label><input type="number" step="any" min="0.01" id="repayAmount" required placeholder="1000" class="w-full px-3.5 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-base font-bold"></div>
+                    <div><label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">還款日期</label><input type="date" id="repayDate" required class="w-full px-3.5 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm"></div>
+                </div>
+                <div><label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">備註 (選填)</label><input type="text" id="repayNote" placeholder="例如：先還部分款項..." class="w-full px-4 py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm"></div>
+                <button type="submit" class="w-full py-3.5 rounded-xl border-2 shadow-[3px_3px_0_var(--theme-border)] font-bold theme-btn">確認登記還款</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 記帳自訂分類 Modal -->
+    <div id="addCatModal" onclick="checkCloseModal(event, 'addCatModal')" class="fixed inset-0 bg-black/35 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="theme-surface-bg w-full max-w-sm rounded-2xl p-6 border-2 border-[var(--theme-border)] shadow-[6px_6px_0_var(--theme-border)] space-y-4">
+            <div class="flex justify-between items-center border-b-2 editorial-rule pb-3">
+                <h4 class="font-bold text-base">新增自訂分類</h4>
+                <button onclick="closeAddCatModal()" class="w-8 h-8 rounded-xl theme-chip-bg border-2 border-[var(--theme-border)] flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleAddCategory(event)" class="space-y-4">
+                <div><label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">分類名稱</label><input type="text" id="newCatName" required placeholder="例如：寵物、畫材..." class="w-full px-4 py-2.5 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] focus:outline-none text-sm"></div>
+                <div><label class="block text-xs font-bold text-[var(--theme-muted)] mb-1">選擇圖示</label><div id="iconPicker" class="grid grid-cols-5 gap-2 max-h-36 overflow-y-auto p-1 border-2 border-[var(--theme-border)] rounded-xl"></div><input type="hidden" id="selectedIcon" value="fa-tag"></div>
+                <button type="submit" class="w-full py-3 border-2 shadow-[3px_3px_0_var(--theme-border)] font-bold rounded-xl text-sm theme-btn">確定新增</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 記帳詳細資訊 Modal -->
+    <div id="detailModal" onclick="checkCloseModal(event, 'detailModal')" class="fixed inset-0 bg-black/35 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="theme-surface-bg w-full max-w-sm rounded-2xl p-6 border-2 border-[var(--theme-border)] shadow-[6px_6px_0_var(--theme-border)] space-y-4 max-h-[86dvh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b-2 editorial-rule pb-3">
+                <div class="flex items-center space-x-2.5">
+                    <span id="detailIcon" class="w-10 h-10 rounded-xl border-2 border-[var(--theme-border)] flex items-center justify-center text-sm"></span>
+                    <div>
+                        <h4 id="detailTitle" class="font-bold text-base"></h4>
+                        <span id="detailCategory" class="text-xs px-2 py-0.5 rounded-full theme-chip-bg border border-[var(--theme-border)] text-[var(--theme-muted)]"></span>
+                    </div>
+                </div>
+                <button onclick="closeDetailModal()" class="w-8 h-8 rounded-xl theme-chip-bg border-2 border-[var(--theme-border)] flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between py-1 border-b editorial-rule"><span class="text-[var(--theme-muted)]">金額</span><span id="detailAmount" class="font-bold"></span></div>
+                <div class="flex justify-between py-1 border-b editorial-rule"><span class="text-[var(--theme-muted)]">日期</span><span id="detailDate" class="text-[var(--theme-muted)]"></span></div>
+                <div class="flex justify-between py-1 border-b editorial-rule"><span class="text-[var(--theme-muted)]">備註</span><span id="detailNote" class="text-[var(--theme-muted)]"></span></div>
+            </div>
+            <div id="detailPhotoSection" class="hidden">
+                <span class="block text-xs font-medium text-[var(--theme-muted)] mb-1">相片 / 收據 (點擊可看大圖)</span>
+                <img id="detailPhotoImg" onclick="openLightbox(this.src)" class="w-full h-40 object-cover rounded-xl border-2 border-[var(--theme-border)] cursor-pointer hover:opacity-90 transition">
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+                <button onclick="editCurrentTx()" class="py-2.5 theme-chip-bg border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] font-bold rounded-xl text-sm"><i class="fa-solid fa-pen mr-1"></i> 編輯</button>
+                <button onclick="deleteCurrentTx()" class="py-2.5 bg-[#F4E6E2] border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] text-[#9A4E45] font-bold rounded-xl text-sm"><i class="fa-solid fa-trash mr-1"></i> 刪除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 圖片 Lightbox -->
+    <div id="lightboxModal" onclick="closeLightbox()" class="fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-4 hidden cursor-zoom-out">
+        <img id="lightboxImg" class="max-w-full max-h-[90vh] rounded-xl border-2 border-white shadow-2xl object-contain">
+    </div>
+
+    <script>
+        const CHAR_FALLBACK_SVG = {
+            dog: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='22' fill='%23E2D2D2' stroke='%232E2B29' stroke-width='3'/%3E%3Ccircle cx='24' cy='30' r='3' fill='%232E2B29'/%3E%3Ccircle cx='40' cy='30' r='3' fill='%232E2B29'/%3E%3Ccircle cx='32' cy='37' r='3.5' fill='%232E2B29'/%3E%3C/svg%3E",
+            cat: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='14,32 20,12 30,24' fill='%23F1BCAE' stroke='%232E2B29' stroke-width='3'/%3E%3Cpolygon points='50,32 44,12 34,24' fill='%23F1BCAE' stroke='%232E2B29' stroke-width='3'/%3E%3Ccircle cx='32' cy='36' r='20' fill='%23F5DDAD' stroke='%232E2B29' stroke-width='3'/%3E%3C/svg%3E",
+            turtle: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='35' rx='22' ry='16' fill='%23A2B59F' stroke='%232E2B29' stroke-width='3'/%3E%3C/svg%3E",
+            fox: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='12,16 26,28 16,42' fill='%23CE8467' stroke='%232E2B29' stroke-width='3'/%3E%3Cpolygon points='52,16 38,28 48,42' fill='%23CE8467' stroke='%232E2B29' stroke-width='3'/%3E%3Ccircle cx='32' cy='38' r='18' fill='%23E4A99B' stroke='%232E2B29' stroke-width='3'/%3E%3C/svg%3E",
+            squirrel: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='20' fill='%23E3E2B4' stroke='%232E2B29' stroke-width='3'/%3E%3C/svg%3E"
+        };
+
+        function handleImgError(img, key) {
+            img.onerror = null;
+            if (CHAR_FALLBACK_SVG[key]) img.src = CHAR_FALLBACK_SVG[key];
+        }
+
+        const defaultExchangeRates = { JPY: 0.21, USD: 32.5, EUR: 35.0, KRW: 0.024, CNY: 4.5 };
+        let exchangeRates = JSON.parse(localStorage.getItem('simple_account_rates')) || defaultExchangeRates;
+
+        const themes = {
+            monet_river: { colors: ['#BFC8D7', '#E2D2D2', '#E3E2B4', '#A2B59F'], bg: '#EEF1F5', surface: '#FAFBFD', tint: '#E2D2D2', accent: '#E3E2B4', deep: '#A2B59F', onDeep: '#232824', onAccent: '#2B2B24', chart: ['#BFC8D7', '#E2D2D2', '#E3E2B4', '#A2B59F', '#94A2B8', '#C9B8B8'] },
+            feather: { colors: ['#CACFE3', '#838BB2', '#E4A99B', '#CE8467'], bg: '#F2F3F9', surface: '#FCFCFF', tint: '#CACFE3', accent: '#E4A99B', deep: '#838BB2', onDeep: '#FFFFFF', onAccent: '#2E2624', chart: ['#CACFE3', '#838BB2', '#E4A99B', '#CE8467', '#A5ACC9', '#D99888'] },
+            driftwood: { colors: ['#EBEBE3', '#C7D6DB', '#C6D2BE', '#83B1C9'], bg: '#F5F5F0', surface: '#FCFDFB', tint: '#C7D6DB', accent: '#C6D2BE', deep: '#83B1C9', onDeep: '#1E2A30', onAccent: '#262C23', chart: ['#EBEBE3', '#C7D6DB', '#C6D2BE', '#83B1C9', '#A8BCC2', '#9EB59B'] },
+            rose: { colors: ['#E9E0CF', '#E9CEB9', '#E5BFBC', '#B97687'], bg: '#F6F2EA', surface: '#FEFCFA', tint: '#E9CEB9', accent: '#E5BFBC', deep: '#B97687', onDeep: '#FFFFFF', onAccent: '#332627', chart: ['#E9E0CF', '#E9CEB9', '#E5BFBC', '#B97687', '#D6B8A3', '#CFA1AC'] },
+            dahlia: { colors: ['#E9E1D4', '#F5DDAD', '#F1BCAE', '#C9DECF'], bg: '#F5F2EC', surface: '#FEFCF9', tint: '#F5DDAD', accent: '#F1BCAE', deep: '#C9DECF', onDeep: '#243028', onAccent: '#332724', chart: ['#E9E1D4', '#F5DDAD', '#F1BCAE', '#C9DECF', '#DFC99B', '#DFABA0'] },
+            impasto: { colors: ['#D5E1DF', '#EACACB', '#E2B3A3', '#A3B6C5'], bg: '#EFF4F3', surface: '#FAFDFC', tint: '#EACACB', accent: '#E2B3A3', deep: '#A3B6C5', onDeep: '#20282E', onAccent: '#332622', chart: ['#D5E1DF', '#EACACB', '#E2B3A3', '#A3B6C5', '#B9C8C6', '#D49E9F'] }
+        };
+
+        const defaultCategories = {
+            expense: [
+                { id: 'food', name: '餐飲', icon: 'fa-utensils', slot: 2 },
+                { id: 'transport', name: '交通', icon: 'fa-bus', slot: 0 },
+                { id: 'shopping', name: '購物', icon: 'fa-bag-shopping', slot: 1 },
+                { id: 'entertainment', name: '娛樂', icon: 'fa-gamepad', slot: 3 },
+                { id: 'bills', name: '帳單', icon: 'fa-file-invoice-dollar', slot: 0 },
+                { id: 'other', name: '其他', icon: 'fa-ellipsis', slot: 1 }
+            ],
+            income: [
+                { id: 'salary', name: '薪水', icon: 'fa-wallet', slot: 3 },
+                { id: 'bonus', name: '獎金', icon: 'fa-gift', slot: 2 },
+                { id: 'investment', name: '投資', icon: 'fa-chart-line', slot: 0 },
+                { id: 'parttime', name: '兼職', icon: 'fa-laptop-code', slot: 1 },
+                { id: 'other_inc', name: '其他', icon: 'fa-plus', slot: 0 }
+            ]
+        };
+
+        const defaultEventCategories = [
+            { id: 'ev_daily', name: '日常', slot: 0 },
+            { id: 'ev_date', name: '約會', slot: 1 },
+            { id: 'ev_work', name: '工作', slot: 2 },
+            { id: 'ev_travel', name: '旅行', slot: 3 },
+            { id: 'ev_important', name: '重要', slot: 1 }
+        ];
+
+        const availableIcons = ['fa-dog', 'fa-cat', 'fa-heart-pulse', 'fa-dumbbell', 'fa-spray-can-sparkles', 'fa-shirt', 'fa-plane', 'fa-book', 'fa-baby', 'fa-car', 'fa-house', 'fa-graduation-cap', 'fa-piggy-bank', 'fa-store', 'fa-utensils'];
+
+        let categories = JSON.parse(localStorage.getItem('simple_account_cats_v2')) || defaultCategories;
+        let eventCategories = JSON.parse(localStorage.getItem('simple_account_ev_cats_v2')) || defaultEventCategories;
+        let currentTheme = localStorage.getItem('simple_account_theme_v2') || 'monet_river';
+        let transactions = JSON.parse(localStorage.getItem('simple_account_txs')) || [];
+        let splitItems = JSON.parse(localStorage.getItem('simple_account_splits')) || [];
+        let repayments = JSON.parse(localStorage.getItem('simple_account_repayments')) || [];
+        let calendarEvents = JSON.parse(localStorage.getItem('simple_account_events')) || [];
+
+        let currentDate = new Date();
+        let activeView = 'overview';
+        let calMode = 'month';
+        let selectedDayStr = formatDateStr(new Date());
+        let currentType = 'expense';
+        let currentPhotoBase64 = '';
+        let currentCutoutBase64 = '';
+        let cutoutMode = 'cutout';
+        let activeDetailId = null;
+        let chartInstance = null;
+        let currentPhotoFilter = 'all';
+        let photoScope = 'month';
+        let photoLayoutMode = 'collage';
+
+        function getCategoryColor(catObj) {
+            const t = themes[currentTheme] || themes.monet_river;
+            if (catObj && catObj.color) return catObj.color;
+            const slot = (catObj && typeof catObj.slot === 'number') ? catObj.slot : 0;
+            return t.colors[slot % 4];
+        }
+
+        function nudgeMascot(el, ev) {
+            if (!el) return;
+            el.classList.remove('is-popping');
+            void el.offsetWidth;
+            el.classList.add('is-popping');
+            setTimeout(() => el.classList.remove('is-popping'), 650);
+
+            const t = themes[currentTheme] || themes.monet_river;
+            const rect = el.getBoundingClientRect();
+            const originX = (ev && ev.clientX) ? ev.clientX : rect.left + rect.width / 2;
+            const originY = (ev && ev.clientY) ? ev.clientY : rect.top + rect.height / 2;
+            const glyphs = ['✦', '🐾', '★', '♥', '✧'];
+
+            for (let i = 0; i < 6; i++) {
+                const p = document.createElement('span');
+                p.className = 'burst-particle';
+                p.textContent = glyphs[i % glyphs.length];
+                const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.4;
+                const dist = 34 + Math.random() * 26;
+                p.style.left = `${originX - 8}px`;
+                p.style.top = `${originY - 8}px`;
+                p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+                p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+                p.style.color = i % 2 === 0 ? t.colors[3] : '#2E2B29';
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 750);
+            }
+        }
+
+        function formatDateStr(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+        function parseDateStr(str) { const [y, m, d] = str.split('-').map(Number); return new Date(y, m - 1, d); }
+        function addDaysStr(str, delta) { const d = parseDateStr(str); d.setDate(d.getDate() + delta); return formatDateStr(d); }
+        function diffDaysStr(a, b) { return Math.round((parseDateStr(b) - parseDateStr(a)) / 86400000); }
+        function addMonthsStr(str, deltaMonths) {
+            const d = parseDateStr(str);
+            const targetDay = d.getDate();
+            d.setDate(1);
+            d.setMonth(d.getMonth() + deltaMonths);
+            const maxDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+            d.setDate(Math.min(targetDay, maxDay));
+            return formatDateStr(d);
+        }
+
+        window.onload = function() {
+            document.getElementById('themeSelect').value = currentTheme;
+            applyTheme(currentTheme);
+            setTodayDate();
+            renderCategories();
+            renderApp();
+            renderIconPicker();
+            renderRateInputs();
+        };
+
+        function handleMainFabClick() {
+            if (activeView === 'calendar') openEventModal();
+            else openModal();
+        }
+
+        function checkCloseModal(event, modalId) {
+            if (event.target.id === modalId) {
+                if (modalId === 'txModal') closeModal();
+                else if (modalId === 'addCatModal') closeAddCatModal();
+                else if (modalId === 'detailModal') closeDetailModal();
+                else if (modalId === 'splitModal') closeSplitModal();
+                else if (modalId === 'repayModal') closeRepayModal();
+                else if (modalId === 'eventModal') closeEventModal();
+                else if (modalId === 'eventCatModal') closeEventCatManager();
+            }
+        }
+
+        function openLightbox(src) { document.getElementById('lightboxImg').src = src; document.getElementById('lightboxModal').classList.remove('hidden'); }
+        function closeLightbox() { document.getElementById('lightboxModal').classList.add('hidden'); }
+
+        function syncMonthCardVisibility() {
+            const monthCard = document.getElementById('monthSelectorCard');
+            if ((activeView === 'calendar' && calMode === 'year') || (activeView === 'photos' && photoScope === 'all') || activeView === 'split' || activeView === 'settings') {
+                monthCard.classList.add('hidden');
+            } else {
+                monthCard.classList.remove('hidden');
+            }
+        }
+
+        function switchView(viewName) {
+            activeView = viewName;
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            syncMonthCardVisibility();
+
+            if (viewName === 'overview') document.getElementById('viewOverview').classList.remove('hidden');
+            else if (viewName === 'calendar') { document.getElementById('viewCalendar').classList.remove('hidden'); renderCalendar(); }
+            else if (viewName === 'records') document.getElementById('viewRecords').classList.remove('hidden');
+            else if (viewName === 'photos') { document.getElementById('viewPhotos').classList.remove('hidden'); renderPhotoGrid(); }
+            else if (viewName === 'split') { document.getElementById('viewSplit').classList.remove('hidden'); renderSplitData(); }
+            else if (viewName === 'charts') { document.getElementById('viewCharts').classList.remove('hidden'); renderChart(); }
+            else if (viewName === 'settings') { document.getElementById('viewSettings').classList.remove('hidden'); renderRateInputs(); }
+            updateNavHint();
+        }
+
+        function updateNavHint() {
+            const hint = document.getElementById('navSubHint');
+            if (!hint) return;
+            if (activeView === 'calendar' && calMode === 'day') hint.innerText = 'DAILY TIMELINE';
+            else if (activeView === 'photos') hint.innerText = photoScope === 'all' ? 'ALL MONTHS COLLAGE' : 'MONTHLY COLLAGE';
+            else hint.innerText = '4-COLOR RATIO EDITION';
+        }
+
+        function changeTheme(name) {
+            currentTheme = name;
+            localStorage.setItem('simple_account_theme_v2', name);
+            applyTheme(name);
+            renderCategories();
+            renderApp();
+        }
+
+        function applyTheme(name) {
+            const t = themes[name] || themes.monet_river;
+            const root = document.documentElement;
+            root.style.setProperty('--p-c1', t.colors[0]);
+            root.style.setProperty('--p-c2', t.colors[1]);
+            root.style.setProperty('--p-c3', t.colors[2]);
+            root.style.setProperty('--p-c4', t.colors[3]);
+            root.style.setProperty('--theme-bg', t.bg);
+            root.style.setProperty('--theme-surface', t.surface);
+            root.style.setProperty('--theme-tint', t.tint);
+            root.style.setProperty('--theme-accent', t.accent);
+            root.style.setProperty('--theme-deep', t.deep);
+            root.style.setProperty('--theme-on-deep', t.onDeep);
+            root.style.setProperty('--theme-on-accent', t.onAccent);
+
+            document.getElementById('swatch1').style.backgroundColor = t.colors[0];
+            document.getElementById('swatch2').style.backgroundColor = t.colors[1];
+            document.getElementById('swatch3').style.backgroundColor = t.colors[2];
+            document.getElementById('swatch4').style.backgroundColor = t.colors[3];
+
+            ['year', 'month', 'day'].forEach(m => {
+                const btn = document.getElementById(`calMode${m.charAt(0).toUpperCase() + m.slice(1)}`);
+                if (!btn) return;
+                btn.className = m === calMode
+                    ? 'px-2.5 py-1 rounded-lg font-bold transition theme-btn'
+                    : 'px-2.5 py-1 rounded-lg font-medium transition text-[var(--theme-muted)] bg-transparent';
+            });
+            ['all', 'expense', 'income'].forEach(k => {
+                const btn = document.getElementById(`photoBtn${k.charAt(0).toUpperCase() + k.slice(1)}`);
+                if (!btn) return;
+                btn.className = k === currentPhotoFilter
+                    ? 'px-2.5 py-1 rounded-lg font-bold transition theme-btn'
+                    : 'px-2.5 py-1 rounded-lg font-medium transition text-[var(--theme-muted)] bg-transparent';
+            });
+            const scopeMonthBtn = document.getElementById('photoScopeMonth');
+            const scopeAllBtn = document.getElementById('photoScopeAll');
+            if (scopeMonthBtn && scopeAllBtn) {
+                scopeMonthBtn.className = photoScope === 'month' ? 'px-2.5 py-1 rounded-lg font-bold transition theme-btn' : 'px-2.5 py-1 rounded-lg font-medium transition text-[var(--theme-muted)] bg-transparent';
+                scopeAllBtn.className = photoScope === 'all' ? 'px-2.5 py-1 rounded-lg font-bold transition theme-btn' : 'px-2.5 py-1 rounded-lg font-medium transition text-[var(--theme-muted)] bg-transparent';
+            }
+            const layoutBtn = document.getElementById('photoLayoutBtn');
+            if (layoutBtn) {
+                layoutBtn.innerHTML = photoLayoutMode === 'collage'
+                    ? '<i class="fa-solid fa-scissors mr-1"></i>拼貼模式'
+                    : '<i class="fa-solid fa-border-all mr-1"></i>格狀模式';
+            }
+            syncCutoutModeButtons();
+        }
+
+        function syncCutoutModeButtons() {
+            const cutBtn = document.getElementById('cutoutModeBtn');
+            const origBtn = document.getElementById('originalModeBtn');
+            if (!cutBtn || !origBtn) return;
+            cutBtn.className = cutoutMode === 'cutout' ? 'px-2 py-0.5 rounded-md font-bold theme-btn' : 'px-2 py-0.5 rounded-md font-medium text-[var(--theme-muted)]';
+            origBtn.className = cutoutMode === 'original' ? 'px-2 py-0.5 rounded-md font-bold theme-btn' : 'px-2 py-0.5 rounded-md font-medium text-[var(--theme-muted)]';
+        }
+
+        function setCutoutMode(mode) {
+            cutoutMode = mode;
+            syncCutoutModeButtons();
+            const cutImg = document.getElementById('photoCutoutImg');
+            if (cutImg && currentPhotoBase64) {
+                cutImg.src = mode === 'original' ? currentPhotoBase64 : (currentCutoutBase64 || currentPhotoBase64);
+            }
+        }
+
+        function setTodayDate() {
+            const today = formatDateStr(new Date());
+            document.getElementById('txDate').value = today;
+            document.getElementById('repayDate').value = today;
+        }
+        function jumpToToday() {
+            const now = new Date();
+            currentDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            selectedDayStr = formatDateStr(now);
+            renderApp();
+        }
+
+        function handleNavArrow(direction) {
+            if (activeView === 'calendar' && calMode === 'day') {
+                selectedDayStr = addDaysStr(selectedDayStr, direction);
+                currentDate = parseDateStr(selectedDayStr);
+            } else if (activeView === 'calendar' && calMode === 'year') {
+                currentDate.setFullYear(currentDate.getFullYear() + direction);
+            } else {
+                currentDate.setDate(1);
+                currentDate.setMonth(currentDate.getMonth() + direction);
+            }
+            renderApp();
+            updateNavHint();
+        }
+
+        function setCalMode(mode) {
+            calMode = mode;
+            applyTheme(currentTheme);
+            if (activeView === 'calendar') syncMonthCardVisibility();
+            updateNavHint();
+            renderCalendar();
+        }
+
+        function getEventCategoryObj(catId) {
+            const found = eventCategories.find(c => c.id === catId) || eventCategories[0] || { id: 'default', name: '日常', slot: 0 };
+            return { ...found, color: getCategoryColor(found) };
+        }
+
+        function expandEventsInRange(rangeStart, rangeEnd) {
+            const occurrences = [];
+            calendarEvents.forEach(ev => {
+                const baseStart = ev.startDate || ev.date;
+                const baseEnd = ev.endDate || baseStart;
+                if (!baseStart) return;
+                const durationDays = Math.max(0, diffDaysStr(baseStart, baseEnd));
+                const repeat = ev.repeat || { freq: 'none', interval: 1, unit: 'days', weekdays: [], endType: 'never', until: '', count: 10 };
+                const freq = repeat.freq || 'none';
+                if (freq === 'none') {
+                    if (baseEnd >= rangeStart && baseStart <= rangeEnd) occurrences.push({ ...ev, occStart: baseStart, occEnd: baseEnd, isRecurring: false });
+                    return;
+                }
+                const endType = repeat.endType || 'never';
+                const hardUntil = (endType === 'until' && repeat.until) ? repeat.until : rangeEnd;
+                const maxCount = (endType === 'count' && repeat.count) ? Number(repeat.count) : 500;
+                const scanLimitEnd = hardUntil < rangeEnd ? hardUntil : rangeEnd;
+                let produced = 0;
+
+                if (freq === 'daily' || (freq === 'custom' && repeat.unit === 'days')) {
+                    const step = freq === 'daily' ? 1 : Math.max(1, Number(repeat.interval) || 1);
+                    let cur = baseStart;
+                    while (cur <= scanLimitEnd && produced < maxCount) {
+                        const occEnd = addDaysStr(cur, durationDays);
+                        if (occEnd >= rangeStart && cur <= rangeEnd) occurrences.push({ ...ev, occStart: cur, occEnd, isRecurring: true });
+                        produced++; cur = addDaysStr(cur, step);
+                    }
+                } else if (freq === 'weekly' || (freq === 'custom' && repeat.unit === 'weeks')) {
+                    const stepWeeks = freq === 'weekly' ? 1 : Math.max(1, Number(repeat.interval) || 1);
+                    const weekdays = (repeat.weekdays && repeat.weekdays.length > 0) ? repeat.weekdays.map(Number) : [parseDateStr(baseStart).getDay()];
+                    const baseWeekStart = addDaysStr(baseStart, -parseDateStr(baseStart).getDay());
+                    let weekIdx = 0, curWeekStart = baseWeekStart;
+                    while (curWeekStart <= scanLimitEnd && produced < maxCount) {
+                        const sortedDays = [...weekdays].sort((a, b) => (a === 0 ? 7 : a) - (b === 0 ? 7 : b));
+                        for (const wd of sortedDays) {
+                            const occStart = addDaysStr(curWeekStart, wd);
+                            if (occStart < baseStart) continue;
+                            if (occStart > scanLimitEnd || produced >= maxCount) break;
+                            const occEnd = addDaysStr(occStart, durationDays);
+                            if (occEnd >= rangeStart && occStart <= rangeEnd) occurrences.push({ ...ev, occStart, occEnd, isRecurring: true });
+                            produced++;
+                        }
+                        weekIdx += stepWeeks;
+                        curWeekStart = addDaysStr(baseWeekStart, weekIdx * 7);
+                    }
+                } else if (freq === 'monthly' || (freq === 'custom' && repeat.unit === 'months')) {
+                    const stepMonths = freq === 'monthly' ? 1 : Math.max(1, Number(repeat.interval) || 1);
+                    let monthIdx = 0, cur = baseStart;
+                    while (cur <= scanLimitEnd && produced < maxCount) {
+                        const occEnd = addDaysStr(cur, durationDays);
+                        if (occEnd >= rangeStart && cur <= rangeEnd) occurrences.push({ ...ev, occStart: cur, occEnd, isRecurring: true });
+                        produced++; cur = addMonthsStr(baseStart, ++monthIdx * stepMonths);
+                    }
+                }
+            });
+            return occurrences;
+        }
+
+        function renderEventCategoryChips(selectedId) {
+            const container = document.getElementById('eventCategoryChips');
+            const targetId = selectedId || (eventCategories[0] && eventCategories[0].id);
+            document.getElementById('selectedEventCatId').value = targetId;
+            container.innerHTML = eventCategories.map(cat => {
+                const isSelected = cat.id === targetId;
+                const bg = getCategoryColor(cat);
+                return `<button type="button" onclick="selectEventCategory('${cat.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-[#2E2B29] flex items-center space-x-1.5 transition border-2 ${isSelected ? 'border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)]' : 'border-[var(--theme-border)]/40 opacity-85 hover:opacity-100'}" style="background-color:${bg};"><span class="w-2 h-2 rounded-full bg-[#2E2B29]"></span><span>${cat.name}</span></button>`;
+            }).join('');
+        }
+        function selectEventCategory(catId) { renderEventCategoryChips(catId); }
+        function openEventCatManager() { renderEventCatEditList(); document.getElementById('eventCatModal').classList.remove('hidden'); }
+        function closeEventCatManager() { document.getElementById('eventCatModal').classList.add('hidden'); renderEventCategoryChips(document.getElementById('selectedEventCatId').value); renderCalendar(); }
+        function renderEventCatEditList() {
+            document.getElementById('eventCatEditList').innerHTML = eventCategories.map(cat => {
+                const bg = getCategoryColor(cat);
+                return `<div class="flex items-center justify-between theme-chip-bg p-2 rounded-xl border-2 border-[var(--theme-border)]"><div class="flex items-center space-x-2 flex-1"><input type="color" value="${bg}" onchange="updateEventCatColor('${cat.id}', this.value)" class="w-8 h-8 rounded-lg border-2 border-[var(--theme-border)] cursor-pointer bg-transparent p-0.5"><input type="text" value="${cat.name}" onchange="updateEventCatName('${cat.id}', this.value)" class="theme-surface-bg px-2.5 py-1 rounded-lg border border-[var(--theme-border)] text-xs font-bold w-28 focus:outline-none"></div>${eventCategories.length > 1 ? `<button type="button" onclick="deleteEventCat('${cat.id}')" class="text-[var(--theme-muted)] hover:text-[#9A4E45] px-2"><i class="fa-solid fa-trash text-xs"></i></button>` : ''}</div>`;
+            }).join('');
+        }
+        function updateEventCatColor(catId, newColor) { const c = eventCategories.find(x => x.id === catId); if (c) { c.color = newColor; localStorage.setItem('simple_account_ev_cats_v2', JSON.stringify(eventCategories)); } }
+        function updateEventCatName(catId, newName) { const c = eventCategories.find(x => x.id === catId); if (c && newName.trim()) { c.name = newName.trim(); localStorage.setItem('simple_account_ev_cats_v2', JSON.stringify(eventCategories)); } }
+        function handleAddEventCategory(e) {
+            e.preventDefault();
+            const name = document.getElementById('newEventCatName').value.trim();
+            const color = document.getElementById('newEventCatColor').value;
+            if (!name) return;
+            eventCategories.push({ id: 'evcat_' + Date.now(), name, color });
+            localStorage.setItem('simple_account_ev_cats_v2', JSON.stringify(eventCategories));
+            document.getElementById('newEventCatName').value = '';
+            renderEventCatEditList();
+        }
+        function deleteEventCat(catId) { if (confirm('確定刪除此分類？')) { eventCategories = eventCategories.filter(c => c.id !== catId); localStorage.setItem('simple_account_ev_cats_v2', JSON.stringify(eventCategories)); renderEventCatEditList(); } }
+
+        function toggleAllDayFields() {
+            const isAllDay = document.getElementById('eventAllDay').checked;
+            document.getElementById('eventSingleDateRow').classList.toggle('hidden', isAllDay);
+            document.getElementById('eventAllDayDateRangeRow').classList.toggle('hidden', !isAllDay);
+            document.getElementById('eventTimeRangeRow').classList.toggle('hidden', isAllDay);
+        }
+        function syncDatesFromSingle(val) { if (!val) return; document.getElementById('eventStartDate').value = val; document.getElementById('eventEndDate').value = val; }
+        function syncEndDateIfNeeded() { const s = document.getElementById('eventStartDate').value, e = document.getElementById('eventEndDate').value; if (s && (!e || e < s)) document.getElementById('eventEndDate').value = s; }
+        function toggleRepeatFields() {
+            const freq = document.getElementById('eventRepeatFreq').value;
+            document.getElementById('repeatCustomRow').classList.toggle('hidden', freq !== 'custom');
+            document.getElementById('repeatEndRow').classList.toggle('hidden', freq === 'none');
+            if (freq === 'none') document.getElementById('repeatWeeklyDaysRow').classList.add('hidden');
+            else { toggleWeeklyDaysIfNeeded(); toggleRepeatEndInput(); }
+        }
+        function toggleWeeklyDaysIfNeeded() { const f = document.getElementById('eventRepeatFreq').value, u = document.getElementById('eventRepeatUnit').value; document.getElementById('repeatWeeklyDaysRow').classList.toggle('hidden', !(f === 'weekly' || (f === 'custom' && u === 'weeks'))); }
+        function toggleRepeatEndInput() { const e = document.getElementById('eventRepeatEndType').value; document.getElementById('repeatUntilWrap').classList.toggle('hidden', e !== 'until'); document.getElementById('repeatCountWrap').classList.toggle('hidden', e !== 'count'); }
+        function toggleWeekdayBtn(btn) { const a = btn.dataset.active === '1'; btn.dataset.active = a ? '0' : '1'; btn.className = !a ? 'weekday-btn py-1.5 rounded-lg text-[11px] font-bold border-2 border-[var(--theme-border)] theme-btn' : 'weekday-btn py-1.5 rounded-lg text-[11px] font-bold border-2 border-[var(--theme-border)] theme-surface-bg'; }
+        function setSelectedWeekdays(days) { const s = new Set((days || []).map(Number)); document.querySelectorAll('.weekday-btn').forEach(btn => { const a = s.has(Number(btn.dataset.day)); btn.dataset.active = a ? '1' : '0'; btn.className = a ? 'weekday-btn py-1.5 rounded-lg text-[11px] font-bold border-2 border-[var(--theme-border)] theme-btn' : 'weekday-btn py-1.5 rounded-lg text-[11px] font-bold border-2 border-[var(--theme-border)] theme-surface-bg'; }); }
+        function getSelectedWeekdays() { const res = []; document.querySelectorAll('.weekday-btn').forEach(btn => { if (btn.dataset.active === '1') res.push(Number(btn.dataset.day)); }); return res; }
+
+        function renderCalendar() {
+            const container = document.getElementById('calendarContainer');
+            const year = currentDate.getFullYear(), month = currentDate.getMonth() + 1;
+            const t = themes[currentTheme] || themes.monet_river;
+
+            if (calMode === 'year') {
+                document.getElementById('currentMonthLabel').innerText = `${year}年 (全年概覽)`;
+                let html = `<div class="grid grid-cols-3 gap-2.5">`;
+                for (let m = 1; m <= 12; m++) {
+                    const mExp = transactions.filter(tx => { const d = parseDateStr(tx.date); return tx.type === 'expense' && d.getFullYear() === year && (d.getMonth() + 1) === m; }).reduce((sum, tx) => sum + tx.amount, 0);
+                    html += `<div onclick="jumpToMonth(${year}, ${m})" class="p-3 theme-chip-bg rounded-xl cursor-pointer text-center border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] transition"><div class="font-bold text-sm">${m}月</div><div class="text-[11px] text-[#9A4E45] font-bold mt-1">${mExp > 0 ? `-$${mExp.toLocaleString()}` : '$0'}</div></div>`;
+                }
+                container.innerHTML = html + `</div>`;
+            } else if (calMode === 'month') {
+                document.getElementById('currentMonthLabel').innerText = `${year}年 ${month}月`;
+                const firstOfMonth = new Date(year, month - 1, 1), lastOfMonth = new Date(year, month, 0);
+                const startOffset = (firstOfMonth.getDay() + 6) % 7;
+                const totalCells = Math.ceil((startOffset + lastOfMonth.getDate()) / 7) * 7;
+                const weekCount = totalCells / 7;
+                const gridStart = addDaysStr(formatDateStr(firstOfMonth), -startOffset);
+                const gridEnd = addDaysStr(gridStart, totalCells - 1);
+                const todayStr = formatDateStr(new Date());
+                const occurrences = expandEventsInRange(gridStart, gridEnd);
+
+                let html = `<div class="grid grid-cols-7 border-t-2 border-l-2 border-[var(--theme-border)] text-center text-[11px] font-bold theme-tint-bg"><div class="py-1.5 border-r border-b-2 border-[var(--theme-border)]">週一</div><div class="py-1.5 border-r border-b-2 border-[var(--theme-border)]">週二</div><div class="py-1.5 border-r border-b-2 border-[var(--theme-border)]">週三</div><div class="py-1.5 border-r border-b-2 border-[var(--theme-border)]">週四</div><div class="py-1.5 border-r border-b-2 border-[var(--theme-border)]">週五</div><div class="py-1.5 border-r border-b-2 border-[var(--theme-border)]">週六</div><div class="py-1.5 border-r border-b-2 border-[var(--theme-border)]">週日</div></div><div class="border-l-2 border-[var(--theme-border)]">`;
+
+                for (let w = 0; w < weekCount; w++) {
+                    const weekStart = addDaysStr(gridStart, w * 7), weekEnd = addDaysStr(weekStart, 6);
+                    const weekAllDay = occurrences.filter(o => o.allDay && o.occEnd >= weekStart && o.occStart <= weekEnd).sort((a, b) => a.occStart.localeCompare(b.occStart) || diffDaysStr(b.occStart, b.occEnd) - diffDaysStr(a.occStart, a.occEnd));
+                    const lanes = [];
+                    weekAllDay.forEach(o => {
+                        const segStart = o.occStart > weekStart ? o.occStart : weekStart, segEnd = o.occEnd < weekEnd ? o.occEnd : weekEnd;
+                        const startCol = diffDaysStr(weekStart, segStart), spanCols = diffDaysStr(segStart, segEnd) + 1;
+                        let laneIdx = lanes.findIndex(laneEndCol => laneEndCol < startCol);
+                        if (laneIdx === -1) { laneIdx = lanes.length; lanes.push(-1); }
+                        lanes[laneIdx] = startCol + spanCols - 1;
+                        o._lane = laneIdx; o._startCol = startCol; o._spanCols = spanCols;
+                    });
+                    const barsOverlayHtml = weekAllDay.filter(o => o._lane < 2).map(o => {
+                        const cat = getEventCategoryObj(o.categoryId);
+                        return `<div onclick="event.stopPropagation(); openEventModal('${o.id}')" style="left:calc(${(o._startCol / 7) * 100}% + 2px); width:calc(${(o._spanCols / 7) * 100}% - 4px); top:${22 + o._lane * 19}px; background-color:${cat.color};" class="absolute z-10 h-[17px] px-1.5 text-[9.5px] leading-[15px] font-bold text-[#2E2B29] truncate border-[1.5px] border-[var(--theme-border)] rounded-md cursor-pointer">${o.title}</div>`;
+                    }).join('');
+
+                    let cellsHtml = '';
+                    for (let c = 0; c < 7; c++) {
+                        const dayStr = addDaysStr(weekStart, c), dObj = parseDateStr(dayStr);
+                        const isCurrentMonth = (dObj.getMonth() + 1) === month, isToday = dayStr === todayStr, isSelected = dayStr === selectedDayStr;
+                        const dayExp = transactions.filter(tx => tx.date === dayStr && tx.type === 'expense').reduce((s, tx) => s + tx.amount, 0);
+                        const timedOccs = occurrences.filter(o => !o.allDay && dayStr >= o.occStart && dayStr <= o.occEnd).sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+                        const timedHtml = timedOccs.slice(0, 2).map(o => `<div onclick="event.stopPropagation(); openEventModal('${o.id}')" class="text-[8px] leading-tight truncate px-0.5 flex items-center gap-0.5"><span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${t.deep};"></span><span class="truncate">${(o.startTime || '').slice(0,5)} ${o.title}</span></div>`).join('');
+                        const cellBgStyle = isSelected ? `background-color:${t.accent};` : (isCurrentMonth ? `background-color:${t.surface};` : `background-color:${t.bg}; opacity:0.65;`);
+                        cellsHtml += `<div onclick="selectDay('${dayStr}')" style="${cellBgStyle}" class="min-h-[86px] border-r border-b border-[var(--theme-border)] flex flex-col cursor-pointer transition"><div class="flex justify-between items-center px-1 pt-0.5"><span class="text-[11px] font-bold w-5 h-5 flex items-center justify-center ${isToday ? 'rounded-full border border-[var(--theme-border)]' : ''}" style="${isToday ? `background:${t.deep};color:${t.onDeep};` : ''}">${dObj.getDate()}</span>${dayExp > 0 ? `<span class="text-[8px] text-[#9A4E45] font-bold">-${dayExp}</span>` : ''}</div><div class="mt-[38px] space-y-0.5 overflow-hidden">${timedHtml}</div></div>`;
+                    }
+                    html += `<div class="relative grid grid-cols-7">${barsOverlayHtml}${cellsHtml}</div>`;
+                }
+                container.innerHTML = html + `</div>`;
+            } else if (calMode === 'day') {
+                const dObj = parseDateStr(selectedDayStr), weekNames = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+                document.getElementById('currentMonthLabel').innerText = `${selectedDayStr} (${weekNames[dObj.getDay()]})`;
+                const occurrences = expandEventsInRange(selectedDayStr, selectedDayStr);
+                const allDayOccs = occurrences.filter(o => o.allDay), timedOccs = occurrences.filter(o => !o.allDay).sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+                const allDayStripHtml = allDayOccs.length === 0
+                    ? `<div class="flex items-center space-x-2 text-[11px] text-[var(--theme-muted)] py-1"><img src="./turtle_sticker.png" alt="小海龜" class="mascot-sticker w-9 h-9 pointer-events-none" onerror="handleImgError(this, 'turtle')"><span>無整日行程，點下方時間格即可新增</span></div>`
+                    : `<div class="space-y-1">${allDayOccs.map(o => { const cat = getEventCategoryObj(o.categoryId); return `<div onclick="openEventModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#2E2B29] cursor-pointer flex justify-between items-center border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)]" style="background-color:${cat.color};"><span class="truncate">${o.title}</span><span class="text-[10px] opacity-80 shrink-0 ml-2">${cat.name}</span></div>`; }).join('')}</div>`;
+                const hourHeight = 44;
+                let axisRowsHtml = '';
+                for (let h = 0; h < 24; h++) {
+                    const label = `${String(h).padStart(2, '0')}:00`;
+                    axisRowsHtml += `<div class="flex hour-row"><div class="w-12 pr-1.5 text-right text-[10px] font-bold text-[var(--theme-muted)] -mt-1.5 select-none shrink-0">${label}</div><div onclick="openEventModalAtSlot('${selectedDayStr}', '${label}')" class="flex-1 border-t border-l editorial-rule hover:opacity-80 cursor-pointer transition"></div></div>`;
+                }
+                const blocksHtml = timedOccs.map(o => {
+                    const cat = getEventCategoryObj(o.categoryId);
+                    const [sh, sm] = (o.startTime || '09:00').split(':').map(Number), [eh, em] = (o.endTime || '10:00').split(':').map(Number);
+                    const startMins = sh * 60 + sm, endMins = Math.max(startMins + 30, eh * 60 + em);
+                    return `<div onclick="event.stopPropagation(); openEventModal('${o.id}')" style="top:${(startMins / 60) * hourHeight}px; height:${Math.max(24, ((endMins - startMins) / 60) * hourHeight)}px; background-color:${cat.color};" class="absolute left-12 right-1 rounded-lg px-2 py-1 border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] cursor-pointer overflow-hidden text-[#2E2B29]"><div class="text-[11px] font-bold truncate">${o.title}</div><div class="text-[10px] opacity-80">${(o.startTime || '').slice(0,5)} - ${(o.endTime || '').slice(0,5)}</div></div>`;
+                }).join('');
+                const dayTxs = transactions.filter(tx => tx.date === selectedDayStr);
+                const txHtml = dayTxs.length === 0 ? '<div class="text-xs text-[var(--theme-muted)] py-1">當日無記帳開銷</div>' : dayTxs.map(tx => `<div onclick="openDetailModal('${tx.id}')" class="flex justify-between items-center theme-chip-bg border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] px-3 py-2 rounded-xl text-xs cursor-pointer"><span class="font-bold">${tx.title}</span><span class="font-bold ${tx.type === 'income' ? 'text-[#3F6652]' : 'text-[#9A4E45]'}">${tx.type === 'income' ? '+' : '-'}$${tx.amount.toLocaleString()}</span></div>`).join('');
+                container.innerHTML = `<div class="space-y-3"><div class="theme-chip-bg rounded-xl border-2 border-[var(--theme-border)] p-2"><div class="flex justify-between items-center mb-1"><span class="text-[10px] font-bold tracking-wider">整日 / 跨日行程</span><input type="date" value="${selectedDayStr}" onchange="changeSelectedDay(this.value)" class="px-2 py-0.5 theme-surface-bg rounded-lg border border-[var(--theme-border)] text-[11px] font-bold"></div>${allDayStripHtml}</div><div class="relative max-h-[430px] overflow-y-auto pr-1 pb-3 border-2 border-[var(--theme-border)] rounded-xl theme-surface-bg"><div class="relative" style="height:${24 * hourHeight}px;">${axisRowsHtml}${blocksHtml}</div></div><div class="pt-1 border-t-2 editorial-rule space-y-1.5"><h4 class="text-xs font-bold tracking-wider">當日開銷明細</h4>${txHtml}</div></div>`;
+            }
+        }
+
+        function jumpToMonth(year, month) { currentDate.setFullYear(year); currentDate.setMonth(month - 1); setCalMode('month'); }
+        function selectDay(dayStr) { selectedDayStr = dayStr; currentDate = parseDateStr(dayStr); setCalMode('day'); }
+        function changeSelectedDay(val) { if (!val) return; selectedDayStr = val; currentDate = parseDateStr(val); renderCalendar(); }
+
+        function openEventModalAtSlot(dayStr, startTime) {
+            openEventModal(null);
+            document.getElementById('eventDate').value = dayStr; document.getElementById('eventStartDate').value = dayStr; document.getElementById('eventEndDate').value = dayStr;
+            document.getElementById('eventStartTime').value = startTime;
+            const [h, m] = startTime.split(':').map(Number);
+            document.getElementById('eventEndTime').value = `${String(Math.min(23, h + 1)).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        function openEventModal(editEventId = null) {
+            const deleteBtn = document.getElementById('deleteEventInModalBtn');
+            if (editEventId) {
+                const ev = calendarEvents.find(item => item.id === editEventId);
+                if (!ev) return;
+                const sDate = ev.startDate || ev.date || selectedDayStr, eDate = ev.endDate || sDate;
+                const repeat = ev.repeat || { freq: 'none', interval: 1, unit: 'days', weekdays: [parseDateStr(sDate).getDay()], endType: 'never', until: '', count: 10 };
+                document.getElementById('eventModalTitle').innerText = '編輯行程'; document.getElementById('eventId').value = ev.id; document.getElementById('eventTitle').value = ev.title;
+                document.getElementById('eventLocation').value = ev.location || ''; document.getElementById('eventDate').value = sDate; document.getElementById('eventStartDate').value = sDate; document.getElementById('eventEndDate').value = eDate;
+                document.getElementById('eventAllDay').checked = !!ev.allDay; document.getElementById('eventStartTime').value = ev.startTime || '09:00'; document.getElementById('eventEndTime').value = ev.endTime || '10:30';
+                document.getElementById('eventNote').value = ev.note || ''; document.getElementById('eventRepeatFreq').value = repeat.freq || 'none'; document.getElementById('eventRepeatInterval').value = repeat.interval || 2;
+                document.getElementById('eventRepeatUnit').value = repeat.unit || 'days'; setSelectedWeekdays(repeat.weekdays || [parseDateStr(sDate).getDay()]);
+                document.getElementById('eventRepeatEndType').value = repeat.endType || 'never'; document.getElementById('eventRepeatUntil').value = repeat.until || ''; document.getElementById('eventRepeatCount').value = repeat.count || 10;
+                renderEventCategoryChips(ev.categoryId); deleteBtn.classList.remove('hidden');
+            } else {
+                document.getElementById('eventModalTitle').innerText = '新增行程'; document.getElementById('eventId').value = ''; document.getElementById('eventTitle').value = '';
+                document.getElementById('eventLocation').value = ''; document.getElementById('eventDate').value = selectedDayStr; document.getElementById('eventStartDate').value = selectedDayStr; document.getElementById('eventEndDate').value = selectedDayStr;
+                document.getElementById('eventAllDay').checked = false; document.getElementById('eventStartTime').value = '09:00'; document.getElementById('eventEndTime').value = '10:30';
+                document.getElementById('eventNote').value = ''; document.getElementById('eventRepeatFreq').value = 'none'; document.getElementById('eventRepeatInterval').value = 2;
+                document.getElementById('eventRepeatUnit').value = 'days'; setSelectedWeekdays([parseDateStr(selectedDayStr).getDay()]);
+                document.getElementById('eventRepeatEndType').value = 'never'; document.getElementById('eventRepeatUntil').value = ''; document.getElementById('eventRepeatCount').value = 10;
+                renderEventCategoryChips(); deleteBtn.classList.add('hidden');
+            }
+            toggleAllDayFields(); toggleRepeatFields(); document.getElementById('eventModal').classList.remove('hidden');
+        }
+        function closeEventModal() { document.getElementById('eventModal').classList.add('hidden'); }
+
+        function handleEventSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('eventId').value, allDay = document.getElementById('eventAllDay').checked;
+            let startDate = allDay ? (document.getElementById('eventStartDate').value || selectedDayStr) : (document.getElementById('eventDate').value || selectedDayStr);
+            let endDate = allDay ? (document.getElementById('eventEndDate').value || startDate) : startDate;
+            if (endDate < startDate) endDate = startDate;
+            const freq = document.getElementById('eventRepeatFreq').value;
+            let weekdays = getSelectedWeekdays(); if (weekdays.length === 0) weekdays = [parseDateStr(startDate).getDay()];
+            const payload = {
+                id: id || ('ev_' + Date.now()), date: startDate, startDate, endDate, allDay,
+                startTime: document.getElementById('eventStartTime').value, endTime: document.getElementById('eventEndTime').value,
+                title: document.getElementById('eventTitle').value.trim(), location: document.getElementById('eventLocation').value.trim(),
+                categoryId: document.getElementById('selectedEventCatId').value, note: document.getElementById('eventNote').value.trim(),
+                repeat: { freq, interval: Math.max(1, Number(document.getElementById('eventRepeatInterval').value) || 1), unit: document.getElementById('eventRepeatUnit').value, weekdays, endType: document.getElementById('eventRepeatEndType').value, until: document.getElementById('eventRepeatUntil').value, count: Math.max(1, Number(document.getElementById('eventRepeatCount').value) || 10) }
+            };
+            if (id) { const idx = calendarEvents.findIndex(ev => ev.id === id); if (idx !== -1) calendarEvents[idx] = payload; } else calendarEvents.push(payload);
+            localStorage.setItem('simple_account_events', JSON.stringify(calendarEvents));
+            selectedDayStr = startDate; currentDate = parseDateStr(startDate); closeEventModal(); renderCalendar();
+        }
+        function deleteEditingEvent() { const id = document.getElementById('eventId').value; if (id && confirm('確定刪除此行程？')) { calendarEvents = calendarEvents.filter(e => e.id !== id); localStorage.setItem('simple_account_events', JSON.stringify(calendarEvents)); closeEventModal(); renderCalendar(); } }
+
+        function setPhotoScope(scope) {
+            photoScope = scope;
+            syncMonthCardVisibility();
+            applyTheme(currentTheme);
+            updateNavHint();
+            renderPhotoGrid();
+        }
+        function filterPhotoCategory(type) { currentPhotoFilter = type; applyTheme(currentTheme); renderPhotoGrid(); }
+        function togglePhotoLayoutMode() { photoLayoutMode = photoLayoutMode === 'collage' ? 'grid' : 'collage'; applyTheme(currentTheme); renderPhotoGrid(); }
+        function getDisplayPhoto(tx) { return (tx.cutoutMode === 'original' || !tx.cutout) ? tx.photo : tx.cutout; }
+
+        function renderPhotoGrid() {
+            const year = currentDate.getFullYear(), month = currentDate.getMonth() + 1;
+            const scopeLabel = document.getElementById('photoScopeLabel');
+            if (scopeLabel) scopeLabel.innerText = photoScope === 'all' ? '全部月份' : `${year}年 ${month}月`;
+
+            const filtered = transactions.filter(t => {
+                if (!t.photo) return false;
+                if (currentPhotoFilter !== 'all' && t.type !== currentPhotoFilter) return false;
+                if (photoScope === 'all') return true;
+                const d = parseDateStr(t.date);
+                return d.getFullYear() === year && (d.getMonth() + 1) === month;
+            });
+
+            const boardWrap = document.getElementById('photoBoardWrap');
+            const photoGrid = document.getElementById('photoGrid');
+            const noPhotosMsg = document.getElementById('noPhotosMsg');
+            const noPhotosText = document.getElementById('noPhotosText');
+
+            if (filtered.length === 0) {
+                boardWrap.classList.add('hidden');
+                noPhotosMsg.classList.remove('hidden');
+                noPhotosText.innerText = photoScope === 'all'
+                    ? '小松鼠表示：目前還沒有任何照片或收據，點下方 + 上傳第一張吧！'
+                    : `小松鼠表示：${year}年 ${month}月還沒有照片或收據，可切「全部」或換月份看看！`;
+                return;
+            }
+
+            boardWrap.classList.remove('hidden');
+            noPhotosMsg.classList.add('hidden');
+
+            const rotations = ['-4deg', '3deg', '-2.5deg', '4deg', '-3.5deg', '2deg'];
+            const mascotKeys = ['dog', 'cat', 'turtle', 'fox', 'squirrel'];
+
+            if (photoLayoutMode === 'grid') {
+                photoGrid.className = 'relative z-10 grid grid-cols-3 gap-2.5';
+                photoGrid.innerHTML = filtered.map(t => `
+                    <div onclick="openDetailModal('${t.id}')" class="aspect-square theme-surface-bg rounded-xl overflow-hidden border-2 border-[var(--theme-border)] cursor-pointer hover:opacity-90 transition relative">
+                        <img src="${getDisplayPhoto(t)}" class="w-full h-full object-cover" alt="${t.title}">
+                        <div class="absolute bottom-0 inset-x-0 bg-[var(--theme-ink)]/85 text-white text-[10px] p-1 truncate text-center font-bold">${t.title}</div>
+                    </div>
+                `).join('');
+            } else {
+                photoGrid.className = 'relative z-10 flex flex-wrap justify-center items-start gap-4';
+                photoGrid.innerHTML = filtered.map((t, idx) => {
+                    const rot = rotations[idx % rotations.length];
+                    const key = mascotKeys[idx % mascotKeys.length];
+                    const isOrig = t.cutoutMode === 'original' || !t.cutout;
+                    return `
+                        <div onclick="openDetailModal('${t.id}')" style="transform: rotate(${rot});" class="collage-sticker w-[45%] cursor-pointer relative">
+                            <span class="tape-strip"></span>
+                            <div class="overflow-hidden rounded-xl bg-[var(--p-c1)]/25 p-1">
+                                <img src="${getDisplayPhoto(t)}" class="w-full aspect-square ${isOrig ? 'object-cover' : 'object-contain cutout-mask'}" alt="${t.title}">
+                            </div>
+                            <div class="flex items-center justify-between gap-1 pt-1.5 px-0.5">
+                                <div class="min-w-0">
+                                    <div class="text-[10px] font-bold truncate text-[#2E2B29]">${t.title}</div>
+                                    <div class="text-[9px] text-[var(--theme-muted)]">${t.date.slice(5)}</div>
+                                </div>
+                                <img src="./${key}_sticker.png" alt="${key}" class="mascot-sticker w-8 h-8 -mr-2 -mb-2 pointer-events-none" onerror="handleImgError(this, '${key}')">
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function createCutoutDataUrl(img) {
+            const maxDim = 560;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            try {
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const d = imgData.data;
+                const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
+                let bgR = 0, bgG = 0, bgB = 0;
+                corners.forEach(idx => { bgR += d[idx]; bgG += d[idx + 1]; bgB += d[idx + 2]; });
+                bgR /= 4; bgG /= 4; bgB /= 4;
+                if ((bgR + bgG + bgB) / 3 < 170) return canvas.toDataURL('image/png');
+                const threshold = 22;
+                for (let i = 0; i < d.length; i += 4) {
+                    const dist = (Math.abs(d[i] - bgR) + Math.abs(d[i + 1] - bgG) + Math.abs(d[i + 2] - bgB)) / 3;
+                    if (dist < threshold) d[i + 3] = 0;
+                }
+                ctx.putImageData(imgData, 0, 0);
+            } catch (_) {}
+            return canvas.toDataURL('image/png');
+        }
+
+        function openSplitModal() { document.getElementById('splitModal').classList.remove('hidden'); }
+        function closeSplitModal() { document.getElementById('splitModal').classList.add('hidden'); }
+        function openRepayModal(prefillFrom = '', prefillTo = '', prefillAmount = '') {
+            document.getElementById('repayFrom').value = prefillFrom; document.getElementById('repayTo').value = prefillTo;
+            document.getElementById('repayAmount').value = prefillAmount ? Math.round(prefillAmount) : ''; document.getElementById('repayDate').value = formatDateStr(new Date());
+            document.getElementById('repayNote').value = ''; document.getElementById('repayModal').classList.remove('hidden');
+        }
+        function closeRepayModal() { document.getElementById('repayModal').classList.add('hidden'); }
+        function handleRepaySubmit(e) {
+            e.preventDefault();
+            const fromPerson = document.getElementById('repayFrom').value.trim(), toPerson = document.getElementById('repayTo').value.trim();
+            const amount = parseFloat(document.getElementById('repayAmount').value), date = document.getElementById('repayDate').value, note = document.getElementById('repayNote').value.trim();
+            if (!fromPerson || !toPerson || isNaN(amount) || amount <= 0 || fromPerson === toPerson) return;
+            repayments.unshift({ id: 'repay_' + Date.now(), from: fromPerson, to: toPerson, amount: Math.round(amount * 100) / 100, date, note });
+            localStorage.setItem('simple_account_repayments', JSON.stringify(repayments)); renderSplitData(); closeRepayModal();
+        }
+        function deleteRepayment(id) { if (confirm('確定刪除此筆還款紀錄？')) { repayments = repayments.filter(r => r.id !== id); localStorage.setItem('simple_account_repayments', JSON.stringify(repayments)); renderSplitData(); } }
+        function calculateSplitConverted() {
+            const currency = document.getElementById('splitCurrency').value, amountInput = parseFloat(document.getElementById('splitAmount').value) || 0, infoBox = document.getElementById('splitConversionInfo');
+            if (currency === 'TWD' || amountInput === 0) { infoBox.classList.add('hidden'); return; }
+            const rate = exchangeRates[currency] || 1;
+            document.getElementById('splitRateText').innerText = `1 ${currency} ≈ ${rate} TWD`; document.getElementById('splitConvertedTwdText').innerText = `≈ NT$ ${Math.round(amountInput * rate * 100) / 100}`; infoBox.classList.remove('hidden');
+        }
+        function handleSplitSubmit(e) {
+            e.preventDefault();
+            const currency = document.getElementById('splitCurrency').value, rawAmount = parseFloat(document.getElementById('splitAmount').value), title = document.getElementById('splitTitle').value;
+            const payer = document.getElementById('splitPayer').value.trim(), members = document.getElementById('splitMembers').value.split(',').map(m => m.trim()).filter(m => m);
+            const rate = exchangeRates[currency] || 1, amountTwd = Math.round(rawAmount * rate * 100) / 100;
+            splitItems.unshift({ id: 'split_' + Date.now(), title, currency, rawAmount, amountTwd, payer, members });
+            localStorage.setItem('simple_account_splits', JSON.stringify(splitItems)); renderSplitData(); closeSplitModal();
+        }
+        function computePairwiseDebts() {
+            const paidStats = {}, shareStats = {}, allPeopleSet = new Set();
+            splitItems.forEach(item => {
+                if (!item.members || item.members.length === 0) return;
+                const perShare = item.amountTwd / item.members.length;
+                paidStats[item.payer] = (paidStats[item.payer] || 0) + item.amountTwd; allPeopleSet.add(item.payer);
+                item.members.forEach(m => { shareStats[m] = (shareStats[m] || 0) + perShare; allPeopleSet.add(m); });
+            });
+            repayments.forEach(r => { allPeopleSet.add(r.from); allPeopleSet.add(r.to); });
+            const people = Array.from(allPeopleSet);
+            const netBalances = people.map(p => ({ person: p, net: (paidStats[p] || 0) - (shareStats[p] || 0) }));
+            const creditors = netBalances.filter(x => x.net > 0.01).sort((a, b) => b.net - a.net);
+            const debtors = netBalances.filter(x => x.net < -0.01).map(x => ({ person: x.person, owe: Math.abs(x.net) })).sort((a, b) => b.owe - a.owe);
+            const rawOwedEdges = []; let i = 0, j = 0;
+            while (i < debtors.length && j < creditors.length) {
+                const payAmt = Math.min(debtors[i].owe, creditors[j].net);
+                if (payAmt > 0.01) rawOwedEdges.push({ from: debtors[i].person, to: creditors[j].person, original: payAmt });
+                debtors[i].owe -= payAmt; creditors[j].net -= payAmt;
+                if (debtors[i].owe <= 0.01) i++; if (creditors[j].net <= 0.01) j++;
+            }
+            const repaidMap = {}; repayments.forEach(r => { const key = `${r.from}__${r.to}`; repaidMap[key] = (repaidMap[key] || 0) + r.amount; });
+            const pairs = [], seenKeys = new Set();
+            rawOwedEdges.forEach(edge => { const key = `${edge.from}__${edge.to}`; seenKeys.add(key); const repaid = repaidMap[key] || 0; pairs.push({ from: edge.from, to: edge.to, original: edge.original, repaid, remaining: Math.max(0, edge.original - repaid) }); });
+            Object.keys(repaidMap).forEach(key => { if (!seenKeys.has(key)) { const [from, to] = key.split('__'); pairs.push({ from, to, original: 0, repaid: repaidMap[key], remaining: 0 }); } });
+            return { people, paidStats, shareStats, pairs };
+        }
+        function renderSplitData() {
+            const debtList = document.getElementById('debtBalanceList'), repayList = document.getElementById('repaymentHistoryList'), itemList = document.getElementById('splitItemList'), summaryList = document.getElementById('splitSummaryList');
+            const { people, paidStats, shareStats, pairs } = computePairwiseDebts();
+            debtList.innerHTML = pairs.length === 0 ? '<div class="text-xs text-[var(--theme-muted)] text-center py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)]">目前沒有待結算的欠款喔！</div>' : pairs.map(p => `<div class="theme-chip-bg p-3.5 rounded-xl border-2 border-[var(--theme-border)] shadow-[3px_3px_0_var(--theme-border)] space-y-2"><div class="flex justify-between items-center"><div class="text-xs font-bold"><span class="px-2 py-0.5 rounded-lg theme-surface-bg border border-[var(--theme-border)]">${p.from}</span><span class="mx-1 text-[var(--theme-muted)]"><i class="fa-solid fa-arrow-right"></i></span><span class="px-2 py-0.5 rounded-lg theme-surface-bg border border-[var(--theme-border)]">${p.to}</span></div>${p.remaining > 0.01 ? `<button onclick="openRepayModal('${p.from.replace(/'/g, "\\'")}', '${p.to.replace(/'/g, "\\'")}', ${p.remaining})" class="text-[11px] px-2.5 py-1 rounded-lg theme-btn border font-bold">去還款</button>` : `<span class="text-[11px] px-2 py-0.5 rounded-lg theme-accent-bg border border-[var(--theme-border)] font-bold">已還清</span>`}</div><div class="grid grid-cols-3 gap-1.5 text-center text-[11px] pt-1 border-t editorial-rule"><div class="theme-surface-bg py-1.5 px-2 rounded-lg border editorial-rule"><div class="text-[var(--theme-muted)]">應歸還</div><div class="font-bold">$${Math.round(p.original).toLocaleString()}</div></div><div class="theme-tint-bg py-1.5 px-2 rounded-lg border editorial-rule"><div class="text-[var(--theme-muted)]">已歸還</div><div class="font-bold text-[#3F6652]">$${Math.round(p.repaid).toLocaleString()}</div></div><div class="theme-surface-bg py-1.5 px-2 rounded-lg border editorial-rule"><div class="text-[var(--theme-muted)]">未歸還</div><div class="font-bold text-[#9A4E45]">$${Math.round(p.remaining).toLocaleString()}</div></div></div></div>`).join('');
+            repayList.innerHTML = repayments.length === 0 ? '<div class="text-xs text-[var(--theme-muted)] text-center py-3 theme-chip-bg rounded-xl border-2 border-[var(--theme-border)]">尚無已歸還款項紀錄。</div>' : repayments.map(r => `<div class="flex justify-between items-center theme-accent-bg border-2 border-[var(--theme-border)] shadow-[2px_2px_0_var(--theme-border)] px-3.5 py-2.5 rounded-xl text-xs"><div class="space-y-0.5"><div class="font-bold">${r.from} <i class="fa-solid fa-arrow-right mx-1"></i> ${r.to} <span class="ml-1.5 text-[#3F6652]">已還 $${Math.round(r.amount).toLocaleString()}</span></div><div class="text-[11px] opacity-80">${r.date}${r.note ? ` · ${r.note}` : ''}</div></div><button onclick="deleteRepayment('${r.id}')" class="text-[#9A4E45] hover:underline px-1.5"><i class="fa-solid fa-trash"></i></button></div>`).join('');
+            summaryList.innerHTML = people.length === 0 ? '<div class="text-xs text-[var(--theme-muted)] text-center py-2">尚無成員分攤資料</div>' : people.map(m => `<div class="flex justify-between items-center theme-chip-bg px-3 py-2.5 rounded-xl border-2 border-[var(--theme-border)] text-xs"><span class="font-bold">${m}</span><div class="text-[var(--theme-muted)]">先代墊 <strong>$${Math.round(paidStats[m] || 0).toLocaleString()}</strong> / 應分攤 <strong>$${Math.round(shareStats[m] || 0).toLocaleString()}</strong></div></div>`).join('');
+            itemList.innerHTML = splitItems.length === 0 ? '<div class="text-xs text-[var(--theme-muted)] text-center py-4">目前沒有分帳消費紀錄喔！</div>' : splitItems.map(item => `<div class="theme-chip-bg p-3 rounded-xl border-2 border-[var(--theme-border)] text-xs space-y-1"><div class="flex justify-between items-center"><span class="font-bold text-sm">${item.title}</span><span class="font-bold">${item.currency !== 'TWD' ? `${item.currency} ${item.rawAmount} (NT$${item.amountTwd})` : `$${item.amountTwd}`}</span></div><div class="text-[var(--theme-muted)] flex justify-between"><span>代墊：<strong>${item.payer}</strong> | 參與：${item.members.join(', ')}</span><button onclick="deleteSplit('${item.id}')" class="text-[#9A4E45] hover:underline"><i class="fa-solid fa-trash"></i></button></div></div>`).join('');
+        }
+        function deleteSplit(id) { if (confirm('確定刪除？')) { splitItems = splitItems.filter(s => s.id !== id); localStorage.setItem('simple_account_splits', JSON.stringify(splitItems)); renderSplitData(); } }
+
+        function renderRateInputs() { document.getElementById('rateInputsContainer').innerHTML = Object.keys(exchangeRates).map(curr => `<div class="flex items-center justify-between theme-chip-bg px-3 py-2.5 rounded-xl border-2 border-[var(--theme-border)]"><span class="font-bold text-sm w-16">${curr}</span><div class="flex items-center space-x-2"><span class="text-xs text-[var(--theme-muted)]">1 ${curr} =</span><input type="number" step="any" id="rate_${curr}" value="${exchangeRates[curr]}" class="w-24 px-3 py-1.5 theme-surface-bg rounded-xl border border-[var(--theme-border)] text-right text-sm font-bold focus:outline-none"><span class="text-xs text-[var(--theme-muted)]">TWD</span></div></div>`).join(''); }
+        function saveCustomRates() { Object.keys(exchangeRates).forEach(curr => { const val = parseFloat(document.getElementById(`rate_${curr}`).value); if (!isNaN(val) && val > 0) exchangeRates[curr] = val; }); localStorage.setItem('simple_account_rates', JSON.stringify(exchangeRates)); alert('匯率已儲存！'); switchView('overview'); document.getElementById('viewSelect').value = 'overview'; }
+        function resetExchangeRates() { if (confirm('恢復預設？')) { exchangeRates = { ...defaultExchangeRates }; localStorage.setItem('simple_account_rates', JSON.stringify(exchangeRates)); renderRateInputs(); } }
+        function calculateConvertedAmount() { const currency = document.getElementById('txCurrency').value, amountInput = parseFloat(document.getElementById('txAmount').value) || 0, infoBox = document.getElementById('conversionInfo'); if (currency === 'TWD' || amountInput === 0) { infoBox.classList.add('hidden'); return; } const rate = exchangeRates[currency] || 1; document.getElementById('exchangeRateText').innerText = `1 ${currency} ≈ ${rate} TWD`; document.getElementById('convertedTwdText').innerText = `≈ NT$ ${Math.round(amountInput * rate * 100) / 100}`; infoBox.classList.remove('hidden'); }
+
+        function renderCategories() {
+            const container = document.getElementById('categoryContainer'); container.innerHTML = '';
+            categories[currentType].forEach((cat, index) => {
+                const bg = getCategoryColor(cat), btn = document.createElement('button');
+                btn.type = 'button'; btn.className = `flex flex-col items-center justify-center p-2 rounded-xl border-2 category-btn ${index === 0 ? 'border-[var(--theme-border)] theme-accent-bg shadow-[2px_2px_0_var(--theme-border)]' : 'editorial-rule'}`;
+                btn.onclick = () => selectCategory(cat.id, btn);
+                btn.innerHTML = `<div class="w-9 h-9 rounded-xl border border-[var(--theme-border)] flex items-center justify-center text-[#2E2B29] mb-1" style="background:${bg}"><i class="fa-solid ${cat.icon}"></i></div><span class="text-[11px] truncate w-full text-center font-bold">${cat.name}</span>`;
+                container.appendChild(btn);
+            });
+            if (categories[currentType].length > 0) document.getElementById('txCategory').value = categories[currentType][0].id;
+        }
+        function selectCategory(catId, btnElement) { document.querySelectorAll('.category-btn').forEach(b => b.className = 'flex flex-col items-center justify-center p-2 rounded-xl border-2 editorial-rule category-btn'); btnElement.className = 'flex flex-col items-center justify-center p-2 rounded-xl border-2 border-[var(--theme-border)] theme-accent-bg shadow-[2px_2px_0_var(--theme-border)] category-btn'; document.getElementById('txCategory').value = catId; }
+        function switchType(type) { currentType = type; document.getElementById('typeExpenseBtn').className = type === 'expense' ? 'py-2 rounded-lg text-sm font-bold theme-surface-bg text-[#9A4E45] border-2 border-[var(--theme-border)]' : 'py-2 rounded-lg text-sm font-bold text-[var(--theme-muted)]'; document.getElementById('typeIncomeBtn').className = type === 'income' ? 'py-2 rounded-lg text-sm font-bold theme-surface-bg text-[#3F6652] border-2 border-[var(--theme-border)]' : 'py-2 rounded-lg text-sm font-bold text-[var(--theme-muted)]'; renderCategories(); }
+        function openAddCatModal() { document.getElementById('addCatModal').classList.remove('hidden'); }
+        function closeAddCatModal() { document.getElementById('addCatModal').classList.add('hidden'); }
+        function renderIconPicker() { document.getElementById('iconPicker').innerHTML = availableIcons.map((ic, i) => `<div onclick="selectIcon('${ic}', this)" class="icon-opt p-2 rounded-xl text-center cursor-pointer ${i === 0 ? 'theme-accent-bg border-2 border-[var(--theme-border)]' : ''}"><i class="fa-solid ${ic}"></i></div>`).join(''); }
+        function selectIcon(iconClass, el) { document.querySelectorAll('.icon-opt').forEach(opt => opt.className = 'icon-opt p-2 rounded-xl text-center cursor-pointer'); el.className = 'icon-opt p-2 rounded-xl text-center cursor-pointer theme-accent-bg border-2 border-[var(--theme-border)]'; document.getElementById('selectedIcon').value = iconClass; }
+        function handleAddCategory(e) { e.preventDefault(); categories[currentType].push({ id: 'custom_' + Date.now(), name: document.getElementById('newCatName').value, icon: document.getElementById('selectedIcon').value, slot: 2 }); localStorage.setItem('simple_account_cats_v2', JSON.stringify(categories)); renderCategories(); closeAddCatModal(); document.getElementById('newCatName').value = ''; }
+
+        function previewPhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 800; canvas.height = Math.max(1, Math.round(800 * (img.height / img.width)));
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.7);
+                        currentCutoutBase64 = createCutoutDataUrl(img);
+                        document.getElementById('photoPreviewImg').src = currentPhotoBase64;
+                        document.getElementById('photoCutoutImg').src = cutoutMode === 'original' ? currentPhotoBase64 : currentCutoutBase64;
+                        document.getElementById('photoPreviewContainer').classList.remove('hidden');
+                        document.getElementById('photoFileName').innerText = cutoutMode === 'original' ? '已載入原圖' : '已載入並去背';
+                        document.getElementById('removePhotoBtn').classList.remove('hidden');
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        function clearPhoto() {
+            currentPhotoBase64 = ''; currentCutoutBase64 = '';
+            document.getElementById('txPhoto').value = '';
+            document.getElementById('photoPreviewContainer').classList.add('hidden');
+            document.getElementById('photoFileName').innerText = '選擇照片';
+            document.getElementById('removePhotoBtn').classList.add('hidden');
+        }
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const currency = document.getElementById('txCurrency').value, rawAmount = parseFloat(document.getElementById('txAmount').value);
+            const rate = exchangeRates[currency] || 1, amount = Math.round(rawAmount * rate * 100) / 100, existingId = document.getElementById('txId').value;
+            const newTx = { id: existingId || ('tx_' + Date.now()), type: currentType, currency, rawAmount, amount, title: document.getElementById('txTitle').value, category: document.getElementById('txCategory').value, date: document.getElementById('txDate').value, note: document.getElementById('txNote').value, photo: currentPhotoBase64, cutout: currentCutoutBase64, cutoutMode };
+            if (existingId) { const idx = transactions.findIndex(t => t.id === existingId); if (idx !== -1) transactions[idx] = newTx; } else transactions.unshift(newTx);
+            localStorage.setItem('simple_account_txs', JSON.stringify(transactions)); renderApp(); closeModal();
+        }
+        function createItemHtml(t) {
+            const allCats = [...categories.expense, ...categories.income];
+            const catObj = allCats.find(c => c.id === t.category) || { name: '其他', icon: 'fa-circle', slot: 0 };
+            const bg = getCategoryColor(catObj);
+            return `<div onclick="openDetailModal('${t.id}')" class="rounded-xl p-3.5 editorial-sheet transition flex items-center justify-between cursor-pointer"><div class="flex items-center space-x-3 overflow-hidden"><div class="w-10 h-10 rounded-xl border-2 border-[var(--theme-border)] flex items-center justify-center shrink-0 text-[#2E2B29]" style="background:${bg}"><i class="fa-solid ${catObj.icon}"></i></div><div class="truncate"><div class="font-bold text-sm truncate">${t.title}</div><div class="text-[11px] text-[var(--theme-muted)]">${t.date}</div></div></div><div class="flex items-center space-x-2 shrink-0 text-right"><span class="font-bold text-sm ${t.type === 'income' ? 'text-[#3F6652]' : ''}">${t.type === 'income' ? '+' : '-'}$${t.amount.toLocaleString()}</span>${t.photo ? `<img src="${getDisplayPhoto(t)}" class="w-9 h-9 rounded-lg object-cover border-2 border-[var(--theme-border)]">` : '<div class="w-9"></div>'}</div></div>`;
+        }
+        function renderApp() {
+            syncMonthCardVisibility();
+            const year = currentDate.getFullYear(), month = currentDate.getMonth() + 1;
+            if (calMode !== 'year' || activeView !== 'calendar') {
+                document.getElementById('currentMonthLabel').innerText = `${year}年 ${month}月`;
+            }
+            const filtered = transactions.filter(t => { const d = parseDateStr(t.date); return d.getFullYear() === year && (d.getMonth() + 1) === month; }).sort((a, b) => new Date(b.date) - new Date(a.date));
+            let inc = 0, exp = 0;
+            filtered.forEach(t => t.type === 'income' ? inc += t.amount : exp += t.amount);
+            document.getElementById('overviewIncome').innerText = `$${inc.toLocaleString()}`; document.getElementById('overviewExpense').innerText = `$${exp.toLocaleString()}`;
+            const bal = inc - exp, balEl = document.getElementById('overviewBalance');
+            balEl.innerText = `$${bal.toLocaleString()}`; balEl.className = `font-bold text-base ${bal >= 0 ? 'text-[#3F6652]' : 'text-[#9A4E45]'}`;
+            document.getElementById('recordCount').innerText = `共 ${filtered.length} 筆`;
+            document.getElementById('recentList').innerHTML = filtered.length === 0
+                ? `<div class="rounded-2xl p-5 editorial-sheet flex items-center justify-center space-x-3 text-xs font-bold"><button type="button" onclick="nudgeMascot(this, event)" class="doodle-pop p-0 bg-transparent border-none cursor-pointer shrink-0"><img src="./cat_sticker.png" alt="橘貓" class="mascot-sticker w-12 h-12 rotate-[-4deg]" onerror="handleImgError(this, 'cat')"></button><span>本月還沒有記帳紀錄，點下方 + 新增第一筆吧！</span></div>`
+                : filtered.slice(0, 3).map(createItemHtml).join('');
+            document.getElementById('fullList').innerHTML = filtered.map(createItemHtml).join('');
+            if (activeView === 'calendar') renderCalendar();
+            if (activeView === 'photos') renderPhotoGrid();
+            if (activeView === 'charts') renderChart();
+        }
+        function openModal() { document.getElementById('txForm').reset(); document.getElementById('txId').value = ''; document.getElementById('modalTitle').innerText = '新增記帳'; document.getElementById('txCurrency').value = 'TWD'; document.getElementById('conversionInfo').classList.add('hidden'); cutoutMode = 'cutout'; syncCutoutModeButtons(); switchType('expense'); setTodayDate(); clearPhoto(); document.getElementById('txModal').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('txModal').classList.add('hidden'); }
+        function openDetailModal(id) {
+            activeDetailId = id; const t = transactions.find(item => item.id === id); if (!t) return;
+            const allCats = [...categories.expense, ...categories.income], catObj = allCats.find(c => c.id === t.category) || { name: '其他', icon: 'fa-circle', slot: 0 }, bg = getCategoryColor(catObj);
+            document.getElementById('detailTitle').innerText = t.title; document.getElementById('detailCategory').innerText = catObj.name;
+            document.getElementById('detailAmount').innerText = `${t.type === 'income' ? '+' : '-'}$${t.amount.toLocaleString()} 台幣`; document.getElementById('detailDate').innerText = t.date; document.getElementById('detailNote').innerText = t.note || '-';
+            const iconEl = document.getElementById('detailIcon'); iconEl.className = `w-10 h-10 rounded-xl border-2 border-[var(--theme-border)] flex items-center justify-center text-[#2E2B29]`; iconEl.style.backgroundColor = bg; iconEl.innerHTML = `<i class="fa-solid ${catObj.icon}"></i>`;
+            const photoSec = document.getElementById('detailPhotoSection');
+            if (t.photo) { document.getElementById('detailPhotoImg').src = getDisplayPhoto(t); photoSec.classList.remove('hidden'); } else photoSec.classList.add('hidden');
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+        function closeDetailModal() { document.getElementById('detailModal').classList.add('hidden'); }
+        function editCurrentTx() {
+            const t = transactions.find(item => item.id === activeDetailId); if (!t) return;
+            closeDetailModal(); document.getElementById('txId').value = t.id; document.getElementById('modalTitle').innerText = '編輯記帳'; switchType(t.type);
+            cutoutMode = t.cutoutMode || 'cutout'; syncCutoutModeButtons();
+            document.getElementById('txCurrency').value = t.currency || 'TWD'; document.getElementById('txAmount').value = t.rawAmount || t.amount; document.getElementById('txTitle').value = t.title; document.getElementById('txDate').value = t.date; document.getElementById('txNote').value = t.note;
+            if (t.photo) { currentPhotoBase64 = t.photo; currentCutoutBase64 = t.cutout || t.photo; document.getElementById('photoPreviewImg').src = t.photo; document.getElementById('photoCutoutImg').src = getDisplayPhoto(t); document.getElementById('photoPreviewContainer').classList.remove('hidden'); document.getElementById('photoFileName').innerText = '已載入相片'; document.getElementById('removePhotoBtn').classList.remove('hidden'); } else clearPhoto();
+            document.getElementById('txModal').classList.remove('hidden');
+        }
+        function deleteCurrentTx() { if (confirm('確定刪除？')) { transactions = transactions.filter(item => item.id !== activeDetailId); localStorage.setItem('simple_account_txs', JSON.stringify(transactions)); renderApp(); closeDetailModal(); } }
+        function renderChart() {
+            const year = currentDate.getFullYear(), month = currentDate.getMonth() + 1;
+            const filtered = transactions.filter(t => { const d = parseDateStr(t.date); return t.type === 'expense' && d.getFullYear() === year && (d.getMonth() + 1) === month; });
+            const catTotals = {}; categories.expense.forEach(c => catTotals[c.id] = 0); filtered.forEach(t => catTotals[t.category] = (catTotals[t.category] || 0) + t.amount);
+            const labels = [], data = []; categories.expense.forEach(c => { if (catTotals[c.id] > 0) { labels.push(c.name); data.push(catTotals[c.id]); } });
+            const ctx = document.getElementById('expenseChart').getContext('2d'); if (chartInstance) chartInstance.destroy(); if (data.length === 0) { ctx.clearRect(0, 0, 200, 200); return; }
+            const t = themes[currentTheme] || themes.monet_river;
+            chartInstance = new Chart(ctx, { type: 'doughnut', data: { labels, datasets: [{ data, backgroundColor: t.chart, borderWidth: 2, borderColor: '#4A4643' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'LXGW WenKai TC' }, color: '#2E2B29' } } } } });
+        }
+    </script>
+</body>
+</html>
